@@ -1,0 +1,38 @@
+# Levanta la base de datos y la API:   docker compose up -d
+# Solo la base de datos (para usar npm run dev):   docker compose up -d mongo
+services:
+  mongo:
+    image: mongo:9.0.4
+    container_name: naturaglow
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      # Crea NATURAGLOW_DB (colecciones, validadores, índices y datos)
+      # la primera vez que arranca con el volumen vacío
+      - ./docker/mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: naturaglow-api
+    restart: unless-stopped
+    env_file:
+      - path: .env.development # aquí va tu API_KEY (copia .env.example)
+        required: false
+    environment:
+      # Dentro de Docker la BD se llama por el nombre del servicio, no localhost
+      MONGO_URI: mongodb://mongo:27017/NATURAGLOW_DB
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
