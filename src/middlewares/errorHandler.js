@@ -3,7 +3,10 @@ module.exports = (err, req, res, next) => {
   // Validación de Mongoose (antes de llegar a la BD)
   if (err.name === "ValidationError") {
     const errores = Object.fromEntries(
-      Object.entries(err.errors).map(([campo, e]) => [campo, e.message])
+      Object.entries(err.errors).map(([campo, e]) => [
+        campo,
+        e.name === "CastError" ? `Valor inválido para '${campo}'` : e.message,
+      ])
     );
     return res.status(400).json({ error: "Datos inválidos", errores });
   }

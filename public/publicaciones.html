@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publicaciones | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Publicaciones</h1>
+        <p>Reseñas y experiencias que comparte la comunidad</p>
+      </div>
+      <button class="boton" onclick="nuevaPublicacion()">+ Nueva publicación</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar en las publicaciones..." oninput="mostrarPublicaciones()">
+      <select id="filtroProducto" onchange="mostrarPublicaciones()"></select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Producto</th>
+            <th>Publicación</th>
+            <th>Me gusta</th>
+            <th>Fecha</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nueva publicación</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="usuarioId">Usuario</label>
+          <select id="usuarioId" required></select>
+        </div>
+        <div class="campo">
+          <label for="productoId">Producto</label>
+          <select id="productoId" required></select>
+        </div>
+        <div class="campo completo">
+          <label for="texto">Texto</label>
+          <textarea id="texto" maxlength="500" required></textarea>
+        </div>
+        <div class="campo">
+          <label for="imagen">Imagen (ruta)</label>
+          <input type="text" id="imagen" maxlength="200" placeholder="img/feed/post1.jpg">
+        </div>
+        <div class="campo">
+          <label for="meGusta">Me gusta</label>
+          <input type="number" id="meGusta" min="0" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/publicaciones.js"></script>
+</body>
+</html>

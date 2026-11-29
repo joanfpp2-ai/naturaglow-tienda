@@ -32,8 +32,9 @@ const validarId = (req, res) => {
  * @param {object} [opciones]
  * @param {string|object[]} [opciones.populate]  Referencias a rellenar con ?populate=true
  * @param {string} [opciones.orden]              Orden por defecto (ej. "-fecha")
+ * @param {Array} [opciones.dependencias]        Registros que impiden eliminar: [Modelo, campo, "descripción"]
  */
-module.exports = (Model, nombre = "Registro", { populate, orden = "_id" } = {}) => ({
+module.exports = (Model, nombre = "Registro", { populate, orden = "_id", dependencias = [] } = {}) => ({
   listar: async (req, res) => {
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 100);
@@ -62,7 +63,18 @@ module.exports = (Model, nombre = "Registro", { populate, orden = "_id" } = {}) 
 
   actualizar: async (req, res) => {
     if (!validarId(req, res)) return;
-    const doc = await Model.findByIdAndUpdate(req.params.id, req.body, {
+
+    // Un campo enviado vacío ("") se elimina del documento
+    const cambios = {};
+    for (const [campo, valor] of Object.entries(req.body || {})) {
+      if (valor === "") {
+        cambios.$unset = { ...cambios.$unset, [campo]: "" };
+      } else {
+        cambios.$set = { ...cambios.$set, [campo]: valor };
+      }
+    }
+
+    const doc = await Model.findByIdAndUpdate(req.params.id, cambios, {
       returnDocument: "after", // devuelve el documento ya actualizado
       runValidators: true,     // aplica las reglas del schema
     });
@@ -72,6 +84,24 @@ module.exports = (Model, nombre = "Registro", { populate, orden = "_id" } = {}) 
 
   eliminar: async (req, res) => {
     if (!validarId(req, res)) return;
+
+    // Antes de eliminar, se revisa si otros registros lo están usando
+    const enUso = [];
+    for (const [OtroModelo, campo, descripcion] of dependencias) {
+      const cantidad = await OtroModelo.countDocuments({ [campo]: req.params.id });
+      if (cantidad > 0) {
+        enUso.push(`${descripcion} (${cantidad})`);
+      }
+    }
+
+    if (enUso.length > 0) {
+      let mensaje = "No se puede eliminar porque está siendo usado en: " + enUso.join(", ") + ".";
+      if (Model.schema.path("activo")) {
+        mensaje += " Puedes desactivarlo en su lugar.";
+      }
+      return res.status(409).json({ error: mensaje });
+    }
+
     const doc = await Model.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ error: `${nombre} no encontrado` });
     res.json({ mensaje: `${nombre} eliminado`, id: doc._id });

@@ -1,8 +1,25 @@
 const bcrypt = require("bcryptjs");
 const Usuario = require("../models/usuario.model");
+const Perfil = require("../models/perfil.model");
+const MetodoPago = require("../models/metodoPago.model");
+const Pedido = require("../models/pedido.model");
+const Publicacion = require("../models/publicacion.model");
+const Comentario = require("../models/comentario.model");
+const Notificacion = require("../models/notificacion.model");
 const crud = require("./crud.factory");
 
-const base = crud(Usuario, "Usuario", { orden: "nombre" });
+// No se puede eliminar un usuario que tiene datos relacionados
+const base = crud(Usuario, "Usuario", {
+  orden: "nombre",
+  dependencias: [
+    [Perfil, "usuario_id", "perfil"],
+    [MetodoPago, "usuario_id", "métodos de pago"],
+    [Pedido, "usuario_id", "pedidos"],
+    [Publicacion, "usuario_id", "publicaciones"],
+    [Comentario, "usuario_id", "comentarios"],
+    [Notificacion, "usuario_id", "notificaciones"],
+  ],
+});
 
 // Recibe "password" en texto plano y guarda solo su hash en "password_hash".
 // Nunca se acepta password_hash directamente desde el cliente.

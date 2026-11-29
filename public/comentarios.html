@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comentarios | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Comentarios</h1>
+        <p>Respuestas de los usuarios a las publicaciones</p>
+      </div>
+      <button class="boton" onclick="nuevoComentario()">+ Nuevo comentario</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar en los comentarios..." oninput="mostrarComentarios()">
+      <select id="filtroPublicacion" onchange="mostrarComentarios()"></select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Comentario</th>
+            <th>En la publicación</th>
+            <th>Fecha</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo comentario</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo completo">
+          <label for="publicacionId">Publicación</label>
+          <select id="publicacionId" required></select>
+        </div>
+        <div class="campo completo">
+          <label for="usuarioId">Usuario</label>
+          <select id="usuarioId" required></select>
+        </div>
+        <div class="campo completo">
+          <label for="texto">Comentario</label>
+          <textarea id="texto" maxlength="300" required></textarea>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/comentarios.js"></script>
+</body>
+</html>

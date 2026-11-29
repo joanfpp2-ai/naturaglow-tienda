@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Inicio</h1>
+        <p>Resumen general de la tienda</p>
+      </div>
+    </header>
+
+    <section class="resumen-numeros">
+      <div class="tarjeta numero">
+        <p>Productos</p>
+        <strong id="totalProductos">—</strong>
+      </div>
+      <div class="tarjeta numero">
+        <p>Pedidos</p>
+        <strong id="totalPedidos">—</strong>
+      </div>
+      <div class="tarjeta numero">
+        <p>Clientes</p>
+        <strong id="totalClientes">—</strong>
+      </div>
+      <div class="tarjeta numero">
+        <p>Ventas (sin cancelados)</p>
+        <strong id="totalVentas">—</strong>
+      </div>
+    </section>
+
+    <section class="columnas">
+      <div class="tarjeta">
+        <h2>Últimos pedidos</h2>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPedidos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Stock bajo</h2>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody id="tablaStock"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

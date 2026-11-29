@@ -38,6 +38,24 @@ la **primera vez** que arranca, con todas sus colecciones, validadores, índices
 - Si ya tienes otro contenedor llamado `naturaglow` o usando el puerto 27017, detenlo y
   elimínalo primero: `docker stop naturaglow` y `docker rm naturaglow`.
 
+## Interfaz web (capa de presentación)
+
+Con el servidor encendido abre `http://localhost:3000` e ingresa la `API_KEY` como clave de acceso.
+
+Está hecha con HTML, CSS y JavaScript sin librerías, en la carpeta `public/`:
+
+```
+public/
+├── index.html          Inicio: resumen de la tienda
+├── login.html          Ingreso con la clave de acceso
+├── productos.html      ... una página por cada colección
+├── css/estilos.css     Estilos de todo el sitio
+├── img/icono.svg
+└── js/
+    ├── comun.js        Funciones compartidas (API, menú, formatos, avisos)
+    └── productos.js    ... un archivo por página
+```
+
 ## Autenticación
 
 Todas las rutas bajo `/api` exigen el header `x-api-key: <API_KEY>`.

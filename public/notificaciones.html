@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notificaciones | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Notificaciones</h1>
+        <p>Avisos enviados a los usuarios</p>
+      </div>
+      <button class="boton" onclick="nuevaNotificacion()">+ Nueva notificación</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por usuario..." oninput="mostrarNotificaciones()">
+      <select id="filtroLeida" onchange="mostrarNotificaciones()">
+        <option value="">Todas</option>
+        <option value="no">No leídas</option>
+        <option value="si">Leídas</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Tipo</th>
+            <th>Mensaje</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nueva notificación</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="usuarioId">Usuario</label>
+          <select id="usuarioId" required></select>
+        </div>
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo">
+            <option value="">Sin tipo</option>
+            <option value="pedido">Pedido</option>
+            <option value="promocion">Promoción</option>
+            <option value="social">Social</option>
+          </select>
+        </div>
+        <div class="campo completo">
+          <label for="texto">Mensaje</label>
+          <textarea id="texto" maxlength="200" required></textarea>
+        </div>
+        <div class="campo completo">
+          <label class="casilla">
+            <input type="checkbox" id="leida"> Marcar como leída
+          </label>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/notificaciones.js"></script>
+</body>
+</html>

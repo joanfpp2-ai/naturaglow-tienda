@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Productos</h1>
+        <p>Catálogo de productos naturales</p>
+      </div>
+      <button class="boton" onclick="nuevoProducto()">+ Nuevo producto</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por nombre..." oninput="mostrarProductos()">
+      <select id="filtroCategoria" onchange="mostrarProductos()">
+        <option value="">Todas las categorías</option>
+        <option>Cuidado facial</option>
+        <option>Cuidado capilar</option>
+        <option>Aromaterapia</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Envase</th>
+            <th>Orgánico</th>
+            <th>Ingredientes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo producto</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo completo">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" minlength="2" maxlength="100" required>
+        </div>
+        <div class="campo">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" required>
+            <option value="">Selecciona...</option>
+            <option>Cuidado facial</option>
+            <option>Cuidado capilar</option>
+            <option>Aromaterapia</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="precio">Precio (S/)</label>
+          <input type="number" id="precio" min="0.01" step="0.01" required>
+        </div>
+        <div class="campo">
+          <label for="envase">Envase</label>
+          <select id="envase">
+            <option value="">Sin especificar</option>
+            <option value="tarro">Tarro</option>
+            <option value="gotero">Gotero</option>
+            <option value="botella">Botella</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="casilla">
+            <input type="checkbox" id="organico"> Producto orgánico
+          </label>
+        </div>
+        <div class="campo completo">
+          <label for="imagen">Imagen (ruta)</label>
+          <input type="text" id="imagen" maxlength="200" placeholder="img/productos/1.jpg">
+        </div>
+        <div class="campo completo">
+          <label for="ingredientes">Ingredientes</label>
+          <input type="text" id="ingredientes" placeholder="aloe vera, glicerina vegetal, vitamina E">
+          <p class="ayuda">Sepáralos con comas.</p>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/productos.js"></script>
+</body>
+</html>

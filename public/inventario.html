@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Inventario</h1>
+        <p>Stock de cada producto por almacén</p>
+      </div>
+      <button class="boton" onclick="nuevoRegistro()">+ Nuevo registro</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar producto..." oninput="mostrarInventario()">
+      <select id="filtroAlmacen" onchange="mostrarInventario()">
+        <option value="">Todos los almacenes</option>
+        <option>Lima Centro</option>
+        <option>Lima Sur</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Almacén</th>
+            <th>Stock</th>
+            <th>Stock mínimo</th>
+            <th>Estado</th>
+            <th>Última reposición</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo registro</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo completo">
+          <label for="producto">Producto</label>
+          <select id="producto" required></select>
+        </div>
+        <div class="campo">
+          <label for="almacen">Almacén</label>
+          <select id="almacen" required>
+            <option value="">Selecciona...</option>
+            <option>Lima Centro</option>
+            <option>Lima Sur</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="reposicion">Última reposición</label>
+          <input type="date" id="reposicion">
+        </div>
+        <div class="campo">
+          <label for="stock">Stock</label>
+          <input type="number" id="stock" min="0" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="stockMinimo">Stock mínimo</label>
+          <input type="number" id="stockMinimo" min="0" step="1">
+        </div>
+      </div>
+      <p class="ayuda" id="ayudaEdicion" hidden>El producto y el almacén no se pueden cambiar.</p>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/inventario.js"></script>
+</body>
+</html>

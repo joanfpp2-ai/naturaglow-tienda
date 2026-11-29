@@ -1,5 +1,9 @@
 const Repartidor = require("../models/repartidor.model");
+const Pedido = require("../models/pedido.model");
 const crud = require("./crud.factory");
 
-// ?populate=true en GET rellena las referencias indicadas
-module.exports = crud(Repartidor, "Repartidor", { orden: "nombre" });
+// No se puede eliminar un repartidor que tiene pedidos asignados
+module.exports = crud(Repartidor, "Repartidor", {
+  orden: "nombre",
+  dependencias: [[Pedido, "repartidor_id", "pedidos"]],
+});

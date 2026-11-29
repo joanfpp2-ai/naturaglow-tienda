@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Pedidos</h1>
+        <p>Compras realizadas por los clientes</p>
+      </div>
+      <button class="boton" onclick="nuevoPedido()">+ Nuevo pedido</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por cliente..." oninput="mostrarPedidos()">
+      <select id="filtroEstado" onchange="mostrarPedidos()">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="pagado">Pagado</option>
+        <option value="enviado">Enviado</option>
+        <option value="entregado">Entregado</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Productos</th>
+            <th>Total</th>
+            <th>Repartidor</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Crear pedido -->
+  <dialog id="modalNuevo">
+    <form id="formNuevo">
+      <h2>Nuevo pedido</h2>
+      <div id="errorNuevo" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="cliente">Cliente</label>
+          <select id="cliente" required onchange="cargarMetodosDelCliente()"></select>
+        </div>
+        <div class="campo">
+          <label for="metodoPago">Método de pago</label>
+          <select id="metodoPago" required></select>
+        </div>
+        <div class="campo completo">
+          <label for="direccion">Dirección de entrega</label>
+          <input type="text" id="direccion" minlength="5" maxlength="200" required>
+        </div>
+        <div class="campo completo">
+          <label>Productos</label>
+          <div id="items"></div>
+          <button type="button" class="boton-chico" onclick="agregarFila()">+ Agregar producto</button>
+        </div>
+        <div class="campo">
+          <label for="envio">Costo de envío (S/)</label>
+          <input type="number" id="envio" min="0" step="0.01" value="0" oninput="calcularTotal()">
+        </div>
+        <div class="campo">
+          <div class="resumen">
+            <p><span>Subtotal</span><span id="subtotal">S/ 0.00</span></p>
+            <p><span>Envío</span><span id="costoEnvio">S/ 0.00</span></p>
+            <p class="total"><span>Total</span><span id="total">S/ 0.00</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modalNuevo.close()">Cancelar</button>
+        <button type="submit" class="boton">Crear pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ver y actualizar pedido -->
+  <dialog id="modalEditar">
+    <form id="formEditar">
+      <h2>Detalle del pedido</h2>
+      <div id="errorEditar" class="error-formulario" hidden></div>
+
+      <p class="tenue" id="datosPedido"></p>
+      <ul class="lista-detalle" id="detalleItems"></ul>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="estado">Estado</label>
+          <select id="estado" required onchange="revisarFechaPago()">
+            <option value="pendiente">Pendiente</option>
+            <option value="pagado">Pagado</option>
+            <option value="enviado">Enviado</option>
+            <option value="entregado">Entregado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="repartidor">Repartidor</label>
+          <select id="repartidor"></select>
+        </div>
+        <div class="campo">
+          <label for="fechaPago">Fecha de pago</label>
+          <input type="date" id="fechaPago">
+        </div>
+        <div class="campo completo">
+          <label for="direccionEditar">Dirección de entrega</label>
+          <input type="text" id="direccionEditar" minlength="5" maxlength="200" required>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modalEditar.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/pedidos.js"></script>
+</body>
+</html>

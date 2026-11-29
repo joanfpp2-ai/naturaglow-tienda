@@ -1,5 +1,10 @@
 const Publicacion = require("../models/publicacion.model");
+const Comentario = require("../models/comentario.model");
 const crud = require("./crud.factory");
 
-// ?populate=true en GET rellena las referencias indicadas
-module.exports = crud(Publicacion, "Publicación", { populate: ["usuario_id", "producto_id"], orden: "-fecha" });
+// No se puede eliminar una publicación que tiene comentarios
+module.exports = crud(Publicacion, "Publicación", {
+  populate: ["usuario_id", "producto_id"],
+  orden: "-fecha",
+  dependencias: [[Comentario, "publicacion_id", "comentarios"]],
+});

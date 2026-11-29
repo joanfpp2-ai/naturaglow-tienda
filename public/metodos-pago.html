@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Métodos de pago | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Métodos de pago</h1>
+        <p>Tarjetas, Yape y Plin registrados por los clientes</p>
+      </div>
+      <button class="boton" onclick="nuevoMetodo()">+ Nuevo método</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por cliente..." oninput="mostrarMetodos()">
+      <select id="filtroTipo" onchange="mostrarMetodos()">
+        <option value="">Todos los tipos</option>
+        <option value="tarjeta">Tarjeta</option>
+        <option value="yape">Yape</option>
+        <option value="plin">Plin</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Tipo</th>
+            <th>Detalle</th>
+            <th>Predeterminado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo método de pago</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="usuarioId">Cliente</label>
+          <select id="usuarioId" required></select>
+        </div>
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" required onchange="mostrarCamposTipo()">
+            <option value="tarjeta">Tarjeta</option>
+            <option value="yape">Yape</option>
+            <option value="plin">Plin</option>
+          </select>
+        </div>
+
+        <div class="campo campo-tarjeta">
+          <label for="marca">Marca</label>
+          <select id="marca">
+            <option value="">Selecciona...</option>
+            <option>Visa</option>
+            <option>Mastercard</option>
+            <option>American Express</option>
+            <option>Diners Club</option>
+          </select>
+        </div>
+        <div class="campo campo-tarjeta">
+          <label for="digitos">Últimos 4 dígitos</label>
+          <input type="text" id="digitos" pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="1234">
+          <p class="ayuda">Nunca se guarda el número completo.</p>
+        </div>
+
+        <div class="campo completo campo-celular">
+          <label for="numero">Número de celular</label>
+          <input type="tel" id="numero" pattern="9[0-9]{8}" maxlength="9" placeholder="9XXXXXXXX">
+        </div>
+
+        <div class="campo completo">
+          <label class="casilla">
+            <input type="checkbox" id="predeterminado"> Usar como método predeterminado
+          </label>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/metodos-pago.js"></script>
+</body>
+</html>

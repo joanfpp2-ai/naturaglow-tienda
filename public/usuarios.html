@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Usuarios</h1>
+        <p>Clientes y administradores registrados</p>
+      </div>
+      <button class="boton" onclick="nuevoUsuario()">+ Nuevo usuario</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por nombre o email..." oninput="mostrarUsuarios()">
+      <select id="filtroRol" onchange="mostrarUsuarios()">
+        <option value="">Todos los roles</option>
+        <option value="cliente">Clientes</option>
+        <option value="admin">Administradores</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Registro</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo usuario</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo completo">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" minlength="2" maxlength="80" required>
+        </div>
+        <div class="campo">
+          <label for="email">Email</label>
+          <input type="email" id="email" maxlength="120" required>
+        </div>
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" pattern="9[0-9]{8}" maxlength="9" placeholder="9XXXXXXXX">
+        </div>
+        <div class="campo">
+          <label for="rol">Rol</label>
+          <select id="rol" required>
+            <option value="cliente">Cliente</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="casilla">
+            <input type="checkbox" id="activo" checked> Cuenta activa
+          </label>
+        </div>
+        <div class="campo completo">
+          <label for="password" id="etiquetaPassword">Contraseña</label>
+          <input type="password" id="password" minlength="6" autocomplete="new-password">
+          <p class="ayuda" id="ayudaPassword">Mínimo 6 caracteres.</p>
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/usuarios.js"></script>
+</body>
+</html>

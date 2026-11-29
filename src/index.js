@@ -1,7 +1,9 @@
 // 1) Variables de entorno SIEMPRE primero
 require("dotenv").config({ path: ".env.development" });
 
+const path = require("path");
 const express = require("express");
+require("./config/mensajes");
 const conectarDB = require("./config/db");
 const apiKey = require("./middlewares/apiKey");
 const notFound = require("./middlewares/notFound");
@@ -11,6 +13,9 @@ const routes = require("./routes");
 const app = express();
 
 app.use(express.json());
+
+// Capa de presentación (HTML, CSS y JS de la carpeta public)
+app.use(express.static(path.join(__dirname, "..", "public")));
 
 // Pública (sin API key)
 app.get("/health", (req, res) => res.json({ ok: true }));

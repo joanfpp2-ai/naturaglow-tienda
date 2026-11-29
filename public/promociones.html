@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promociones | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Promociones</h1>
+        <p>Códigos de descuento para los clientes</p>
+      </div>
+      <button class="boton" onclick="nuevaPromocion()">+ Nueva promoción</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por código..." oninput="mostrarPromociones()">
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descuento</th>
+            <th>Aplica a</th>
+            <th>Vigencia</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nueva promoción</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="codigo">Código</label>
+          <input type="text" id="codigo" pattern="[A-Z0-9]{4,20}" maxlength="20" required
+                 oninput="this.value = this.value.toUpperCase()">
+          <p class="ayuda">De 4 a 20 letras o números, sin espacios.</p>
+        </div>
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" required onchange="actualizarTipo()">
+            <option value="porcentaje">Porcentaje de descuento</option>
+            <option value="envio">Descuento en el envío</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="descuento" id="etiquetaDescuento">Descuento (%)</label>
+          <input type="number" id="descuento" min="0.01" max="100" step="0.01" required>
+        </div>
+        <div class="campo">
+          <label for="montoMinimo">Compra mínima (S/)</label>
+          <input type="number" id="montoMinimo" min="0" step="0.01">
+        </div>
+        <div class="campo completo">
+          <label for="descripcion">Descripción</label>
+          <input type="text" id="descripcion" minlength="5" maxlength="150">
+        </div>
+        <div class="campo">
+          <label for="categoria">Categoría</label>
+          <select id="categoria">
+            <option value="">Todas las categorías</option>
+            <option>Cuidado facial</option>
+            <option>Cuidado capilar</option>
+            <option>Aromaterapia</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="casilla">
+            <input type="checkbox" id="activa" checked> Promoción activa
+          </label>
+        </div>
+        <div class="campo">
+          <label for="inicio">Fecha de inicio</label>
+          <input type="date" id="inicio">
+        </div>
+        <div class="campo">
+          <label for="fin">Fecha de fin</label>
+          <input type="date" id="fin">
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/promociones.js"></script>
+</body>
+</html>

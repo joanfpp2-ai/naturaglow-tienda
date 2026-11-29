@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfiles | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <aside class="menu" id="menu"></aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <h1>Perfiles</h1>
+        <p>Perfil público de cada usuario en la comunidad</p>
+      </div>
+      <button class="boton" onclick="nuevoPerfil()">+ Nuevo perfil</button>
+    </header>
+
+    <div class="filtros">
+      <input type="text" id="buscar" placeholder="Buscar por @usuario o nombre..." oninput="mostrarPerfiles()">
+      <select id="filtroPiel" onchange="mostrarPerfiles()">
+        <option value="">Todos los tipos de piel</option>
+        <option value="seca">Seca</option>
+        <option value="grasa">Grasa</option>
+        <option value="mixta">Mixta</option>
+        <option value="normal">Normal</option>
+        <option value="sensible">Sensible</option>
+      </select>
+    </div>
+
+    <div class="tarjeta tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Biografía</th>
+            <th>Tipo de piel</th>
+            <th>Seguidores</th>
+            <th>Siguiendo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario">
+      <h2 id="tituloModal">Nuevo perfil</h2>
+      <div id="errorFormulario" class="error-formulario" hidden></div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="usuarioId">Usuario</label>
+          <select id="usuarioId" required></select>
+        </div>
+        <div class="campo">
+          <label for="usuario">Nombre de usuario</label>
+          <input type="text" id="usuario" pattern="@[a-z0-9_.]{2,29}" maxlength="30" placeholder="@nombre" required
+                 oninput="this.value = this.value.toLowerCase()">
+          <p class="ayuda">Empieza con @, en minúsculas.</p>
+        </div>
+        <div class="campo">
+          <label for="tipoPiel">Tipo de piel</label>
+          <select id="tipoPiel">
+            <option value="">Sin especificar</option>
+            <option value="seca">Seca</option>
+            <option value="grasa">Grasa</option>
+            <option value="mixta">Mixta</option>
+            <option value="normal">Normal</option>
+            <option value="sensible">Sensible</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="foto">Foto (ruta)</label>
+          <input type="text" id="foto" maxlength="200" placeholder="img/perfiles/foto.jpg">
+        </div>
+        <div class="campo completo">
+          <label for="bio">Biografía</label>
+          <textarea id="bio" maxlength="200"></textarea>
+        </div>
+        <div class="campo">
+          <label for="seguidores">Seguidores</label>
+          <input type="number" id="seguidores" min="0" step="1" value="0">
+        </div>
+        <div class="campo">
+          <label for="siguiendo">Siguiendo</label>
+          <input type="number" id="siguiendo" min="0" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="botones-modal">
+        <button type="button" class="boton secundario" onclick="modal.close()">Cancelar</button>
+        <button type="submit" class="boton">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/perfiles.js"></script>
+</body>
+</html>
