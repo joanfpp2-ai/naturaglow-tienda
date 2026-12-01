@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <section class="seccion seccion-clara">
+    <div class="contenedor">
+      <span class="etiqueta-oscura">La colección completa</span>
+      <h2 class="titulo-pagina">Elige el tuyo</h2>
+
+      <div class="barra-filtros">
+        <div id="filtros"></div>
+        <select class="orden" id="orden" onchange="mostrarProductos()">
+          <option value="nombre">Ordenar: A - Z</option>
+          <option value="barato">Precio: menor a mayor</option>
+          <option value="caro">Precio: mayor a menor</option>
+        </select>
+        <div class="conteo" id="conteo"></div>
+      </div>
+
+      <div class="rejilla" id="rejilla"></div>
+    </div>
+  </section>
+
+  <footer class="pie" id="pie"></footer>
+
+  <script src="js/general.js"></script>
+  <script src="js/tienda.js"></script>
+  <script src="js/catalogo.js"></script>
+</body>
+</html>

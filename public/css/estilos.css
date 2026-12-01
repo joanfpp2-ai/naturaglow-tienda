@@ -91,8 +91,36 @@ a {
   color: var(--blanco);
 }
 
-.salir {
+.menu-usuario {
   margin-top: auto;
+  padding: 12px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--blanco);
+  font-weight: 600;
+}
+
+.menu-usuario span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #9bb39a;
+}
+
+.ver-tienda {
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--verde);
+  color: var(--blanco);
+}
+
+.ver-tienda:hover {
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+}
+
+.salir {
   background: none;
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #dfe8dc;
@@ -491,44 +519,6 @@ dialog h2 {
 }
 
 /* ===== Login ===== */
-.pagina-login {
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.caja-login {
-  width: 100%;
-  max-width: 380px;
-  text-align: center;
-  padding: 32px;
-}
-
-.caja-login .logo {
-  display: block;
-  color: var(--verde-oscuro);
-  font-size: 28px;
-  padding: 0 0 6px;
-}
-
-.caja-login .logo span {
-  color: var(--verde);
-}
-
-.caja-login p {
-  color: var(--gris);
-  margin-bottom: 22px;
-}
-
-.caja-login form {
-  text-align: left;
-}
-
-.caja-login .boton {
-  width: 100%;
-  margin-top: 16px;
-}
-
 /* ===== Pantallas pequeñas ===== */
 @media (max-width: 900px) {
   .resumen-numeros {

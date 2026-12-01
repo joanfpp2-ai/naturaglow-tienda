@@ -1,77 +1,15 @@
-// Funciones que usan todas las páginas
-
-const API = "/api";
+// Funciones del panel de administración (usa también js/general.js)
 
 // ---------- Sesión ----------
 
-function obtenerClave() {
-  return localStorage.getItem("claveApi");
-}
-
+// Solo entra un administrador. Un cliente se va a la tienda.
 function verificarSesion() {
-  if (!obtenerClave()) {
+  const sesion = leerSesion();
+  if (!sesion) {
     window.location.href = "login.html";
+  } else if (sesion.usuario.rol !== "admin") {
+    window.location.href = "tienda.html";
   }
-}
-
-function cerrarSesion() {
-  localStorage.removeItem("claveApi");
-  window.location.href = "login.html";
-}
-
-// ---------- Conexión con la API ----------
-
-async function peticion(ruta, metodo = "GET", datos = null) {
-  const opciones = {
-    method: metodo,
-    headers: { "x-api-key": obtenerClave() },
-  };
-
-  if (datos) {
-    opciones.headers["Content-Type"] = "application/json";
-    opciones.body = JSON.stringify(datos);
-  }
-
-  let respuesta;
-  try {
-    respuesta = await fetch(API + ruta, opciones);
-  } catch (error) {
-    throw new Error("No se pudo conectar con el servidor");
-  }
-
-  if (respuesta.status === 401) {
-    cerrarSesion();
-    throw new Error("La clave de acceso no es válida");
-  }
-
-  const json = await respuesta.json();
-
-  if (!respuesta.ok) {
-    throw new Error(mensajeDeError(json));
-  }
-
-  return json;
-}
-
-// Nombres legibles para los campos únicos (los que no se pueden repetir)
-const nombresCampos = {
-  email: "email",
-  codigo: "código",
-  usuario: "nombre de usuario",
-  usuario_id: "usuario",
-  producto_id: "producto",
-  almacen: "almacén",
-};
-
-function mensajeDeError(json) {
-  if (json.errores) {
-    return Object.values(json.errores).join(". ");
-  }
-  if (json.campos) {
-    const campos = Object.keys(json.campos).map((campo) => nombresCampos[campo] || campo);
-    return "Ya existe un registro con el mismo " + campos.join(" y ");
-  }
-  return json.error || "Ocurrió un error inesperado";
 }
 
 // ---------- Menú lateral ----------
@@ -121,6 +59,12 @@ function crearMenu() {
   }
 
   html += "</nav>";
+
+  const sesion = leerSesion();
+  if (sesion) {
+    html += `<p class="menu-usuario">${limpiar(sesion.usuario.nombre)}<span>Administrador</span></p>`;
+  }
+  html += '<a href="tienda.html" class="ver-tienda">Ver la tienda</a>';
   html += '<button class="salir" onclick="cerrarSesion()">Cerrar sesión</button>';
 
   document.getElementById("menu").innerHTML = html;
@@ -158,26 +102,6 @@ function mostrarErrorFormulario(mensaje, id = "errorFormulario") {
 }
 
 // ---------- Formato de datos ----------
-
-// Evita que un texto con etiquetas HTML rompa la página
-function limpiar(texto) {
-  if (texto === undefined || texto === null) return "";
-  return String(texto)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function formatoSoles(numero) {
-  return "S/ " + Number(numero || 0).toFixed(2);
-}
-
-// Las fechas se guardan en UTC, así se muestran igual que en la base de datos
-function formatoFecha(fecha) {
-  if (!fecha) return "—";
-  return new Date(fecha).toLocaleDateString("es-PE", { timeZone: "UTC" });
-}
 
 // Convierte una fecha de la API al formato que usa <input type="date">
 function fechaParaInput(fecha) {

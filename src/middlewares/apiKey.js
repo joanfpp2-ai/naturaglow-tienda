@@ -1,6 +1,9 @@
 const crypto = require("crypto");
+const { leerToken } = require("../utils/token");
 
-// Exige el header:  x-api-key: <tu clave>
+// Protege el panel de administración. Se puede entrar de dos formas:
+//   1) Sesión de un usuario admin:  Authorization: Bearer <token>   (lo usa la página web)
+//   2) Header con la clave:         x-api-key: <tu clave>            (para Postman o curl)
 module.exports = (req, res, next) => {
   const esperada = process.env.API_KEY;
 
@@ -8,6 +11,16 @@ module.exports = (req, res, next) => {
     return res.status(500).json({ error: "API_KEY no configurada en el servidor" });
   }
 
+  // 1) Sesión iniciada desde la página
+  const sesion = leerToken((req.header("authorization") || "").replace("Bearer ", ""));
+  if (sesion && sesion.rol === "admin") {
+    return next();
+  }
+  if (sesion) {
+    return res.status(403).json({ error: "Solo un administrador puede usar el panel" });
+  }
+
+  // 2) API key en el header
   const recibida = Buffer.from(req.header("x-api-key") || "");
   const correcta = Buffer.from(esperada);
 

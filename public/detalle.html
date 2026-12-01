@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producto | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <main class="seccion-clara">
+    <div class="contenedor">
+      <!-- Foto, precio y botón de compra -->
+      <div class="ficha" id="ficha"></div>
+
+      <!-- Lo que opinan los clientes -->
+      <section class="resenas">
+        <span class="etiqueta-oscura">Comunidad NaturaGlow</span>
+        <h2>Lo que dicen nuestros clientes</h2>
+
+        <form class="nueva-resena" id="formResena">
+          <div class="campo">
+            <label for="textoResena">Comparte tu experiencia con este producto</label>
+            <textarea id="textoResena" maxlength="500" placeholder="¿Qué te pareció?" required></textarea>
+          </div>
+          <button type="submit" class="boton boton-verde boton-chico">Publicar reseña</button>
+        </form>
+
+        <div id="listaResenas"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie" id="pie"></footer>
+
+  <script src="js/general.js"></script>
+  <script src="js/tienda.js"></script>
+  <script src="js/detalle.js"></script>
+</body>
+</html>

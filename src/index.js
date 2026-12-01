@@ -20,7 +20,13 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 // Pública (sin API key)
 app.get("/health", (req, res) => res.json({ ok: true }));
 
-// Protegidas con API key
+// Login y registro (públicas)
+app.use("/api/auth", require("./routes/auth.routes"));
+
+// Tienda para clientes (cada ruta decide si exige sesión)
+app.use("/api/tienda", require("./routes/tienda.routes"));
+
+// Panel de administración: sesión de admin o API key
 app.use("/api", apiKey, routes);
 
 // Siempre al final

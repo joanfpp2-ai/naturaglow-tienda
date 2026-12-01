@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <main class="seccion-clara pagina-larga">
+    <div class="contenedor">
+      <div class="carrito-fila" id="zonaCarrito">
+
+        <!-- Productos elegidos -->
+        <div class="carrito-lista">
+          <span class="etiqueta-oscura">Tu carrito</span>
+          <h2 class="titulo-pagina" id="tituloCarrito">Tu carrito</h2>
+          <div id="lineas"></div>
+        </div>
+
+        <!-- Resumen y pago -->
+        <form class="resumen" id="formPago">
+          <h3>Resumen</h3>
+          <div class="resumen-linea"><span>Subtotal</span><span id="subtotal">S/ 0.00</span></div>
+          <div class="resumen-linea"><span>Envío a Lima</span><span id="envio">S/ 12.00</span></div>
+          <div class="resumen-total"><span>Total</span><span id="total">S/ 0.00</span></div>
+
+          <div class="campo">
+            <label for="direccion">Dirección de entrega</label>
+            <input type="text" id="direccion" minlength="5" maxlength="200" placeholder="Av. Primavera 123, Surco" required>
+          </div>
+          <div class="campo">
+            <label for="tipoPago">Método de pago</label>
+            <select id="tipoPago" onchange="cambiarTipoPago()">
+              <option value="yape">Yape</option>
+              <option value="plin">Plin</option>
+              <option value="tarjeta">Tarjeta</option>
+            </select>
+          </div>
+
+          <!-- Yape o Plin -->
+          <div class="campo" id="campoCelular">
+            <label for="celular">Número de celular</label>
+            <input type="tel" id="celular" pattern="9[0-9]{8}" placeholder="987654321" title="9 dígitos, empieza con 9">
+          </div>
+
+          <!-- Tarjeta: solo se guardan los últimos 4 dígitos -->
+          <div class="campo-doble oculto" id="camposTarjeta">
+            <div class="campo">
+              <label for="marca">Marca</label>
+              <select id="marca">
+                <option>Visa</option>
+                <option>Mastercard</option>
+                <option>American Express</option>
+                <option>Diners Club</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="ultimos">Últimos 4 dígitos</label>
+              <input type="text" id="ultimos" pattern="[0-9]{4}" maxlength="4" placeholder="1111">
+            </div>
+          </div>
+
+          <div class="aviso" id="avisoPago"></div>
+          <button type="submit" class="boton boton-verde boton-ancho">Pagar pedido</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie" id="pie"></footer>
+
+  <script src="js/general.js"></script>
+  <script src="js/tienda.js"></script>
+  <script src="js/carrito.js"></script>
+</body>
+</html>

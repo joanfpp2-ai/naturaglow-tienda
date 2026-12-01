@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <main class="seccion-clara pagina-larga">
+    <div class="contenedor">
+      <!-- Foto, nombre, contadores y botón seguir / editar -->
+      <div class="perfil-cabeza" id="cabezaPerfil"></div>
+
+      <div class="perfil-columnas">
+        <div>
+          <!-- Editar mi perfil (solo se ve en el perfil propio) -->
+          <form class="caja oculto" id="formPerfil">
+            <h3>Editar mi perfil</h3>
+            <div class="campo-doble">
+              <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" minlength="2" maxlength="80" required>
+              </div>
+              <div class="campo">
+                <label for="telefono">Celular</label>
+                <input type="tel" id="telefono" pattern="9[0-9]{8}" title="9 dígitos, empieza con 9">
+              </div>
+            </div>
+            <div class="campo-doble">
+              <div class="campo">
+                <label for="usuario">Nombre de usuario</label>
+                <input type="text" id="usuario" placeholder="@tunombre" required>
+              </div>
+              <div class="campo">
+                <label for="tipoPiel">Tipo de piel</label>
+                <select id="tipoPiel">
+                  <option value="">Sin especificar</option>
+                  <option value="seca">Seca</option>
+                  <option value="grasa">Grasa</option>
+                  <option value="mixta">Mixta</option>
+                  <option value="normal">Normal</option>
+                  <option value="sensible">Sensible</option>
+                </select>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="bio">Sobre mí</label>
+              <textarea id="bio" maxlength="200"></textarea>
+            </div>
+            <div class="campo">
+              <label for="foto">Foto (ruta de la imagen)</label>
+              <input type="text" id="foto" maxlength="200" placeholder="img/perfiles/yo.jpg">
+            </div>
+            <div class="aviso" id="avisoPerfil"></div>
+            <button type="submit" class="boton boton-verde">Guardar cambios</button>
+            <button type="button" class="boton boton-borde" onclick="verFormulario(false)">Cancelar</button>
+          </form>
+
+          <div class="caja">
+            <h3>Reseñas</h3>
+            <div id="publicaciones"></div>
+          </div>
+
+          <!-- Mis pedidos (solo se ve en el perfil propio) -->
+          <div class="caja oculto" id="cajaPedidos">
+            <h3>Mis pedidos</h3>
+            <div id="pedidos"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="caja">
+            <h3>Seguidores</h3>
+            <ul class="lista-personas" id="seguidores"></ul>
+          </div>
+          <div class="caja">
+            <h3>Siguiendo</h3>
+            <ul class="lista-personas" id="siguiendo"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie" id="pie"></footer>
+
+  <script src="js/general.js"></script>
+  <script src="js/tienda.js"></script>
+  <script src="js/perfil.js"></script>
+</body>
+</html>

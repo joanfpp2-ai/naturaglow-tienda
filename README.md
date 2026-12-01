@@ -31,37 +31,81 @@ npm run dev
 ### La base de datos
 
 El contenedor `naturaglow` (MongoDB 9.0.4, puerto `27017`) crea `NATURAGLOW_DB` automáticamente
-la **primera vez** que arranca, con todas sus colecciones, validadores, índices y datos de ejemplo
-(script en `docker/mongo-init/01-naturaglow.js`). Los datos se guardan en el volumen `mongo_data`.
+la **primera vez** que arranca, con todas sus colecciones, validadores, índices y datos de ejemplo.
+Los datos se guardan en el volumen `mongo_data`.
 
+- `docker/mongo-init/01-naturaglow.js`: colecciones, validadores y datos base.
+- `docker/mongo-init/02-tienda.js`: productos con fotos, reseñas, comentarios, `me_gusta`,
+  `seguidores` y contraseñas de prueba. Se puede volver a ejecutar sin duplicar nada:
+  ```bash
+  docker cp docker/mongo-init/02-tienda.js naturaglow:/tmp/02-tienda.js
+  docker exec naturaglow mongosh NATURAGLOW_DB /tmp/02-tienda.js
+  ```
 - Reiniciar la base desde cero: `docker compose down -v` y luego `docker compose up -d`.
 - Si ya tienes otro contenedor llamado `naturaglow` o usando el puerto 27017, detenlo y
   elimínalo primero: `docker stop naturaglow` y `docker rm naturaglow`.
 
 ## Interfaz web (capa de presentación)
 
-Con el servidor encendido abre `http://localhost:3000` e ingresa la `API_KEY` como clave de acceso.
+Con el servidor encendido abre `http://localhost:3000/login.html`.
+
+| Cuenta de prueba | Correo | Contraseña | Entra a |
+|---|---|---|---|
+| Administrador | `admin@naturaglow.pe` | `123456` | Panel (`index.html`) |
+| Cliente | `ana.torres@mail.com` | `123456` | Tienda (`tienda.html`) |
+
+Desde "Crear cuenta" se registran clientes o administradores (para un administrador se pide la `API_KEY`).
 
 Está hecha con HTML, CSS y JavaScript sin librerías, en la carpeta `public/`:
 
 ```
 public/
-├── index.html          Inicio: resumen de la tienda
-├── login.html          Ingreso con la clave de acceso
+├── login.html          Iniciar sesión y crear cuenta
+│
+├── tienda.html         TIENDA (clientes): portada
+├── catalogo.html       Todos los productos con filtros
+├── detalle.html        Un producto: precio, reseñas, comentarios y me gusta
+├── carrito.html        Carrito y pago (crea el pedido)
+├── perfil.html         Perfil, seguidores, siguiendo, reseñas y pedidos
+│
+├── index.html          PANEL (administrador): resumen
 ├── productos.html      ... una página por cada colección
-├── css/estilos.css     Estilos de todo el sitio
-├── img/icono.svg
+│
+├── css/tienda.css      Estilos de la tienda y del login
+├── css/estilos.css     Estilos del panel
+├── img/                Fotos de productos y de la portada
 └── js/
-    ├── comun.js        Funciones compartidas (API, menú, formatos, avisos)
-    └── productos.js    ... un archivo por página
+    ├── general.js      Lo que usan todas las páginas: sesión, peticion(), formatos
+    ├── tienda.js       Lo común de la tienda: cabecera, carrito, tarjetas
+    ├── comun.js        Lo común del panel: menú lateral, formularios
+    └── <pagina>.js     Un archivo por página
 ```
 
 ## Autenticación
 
-Todas las rutas bajo `/api` exigen el header `x-api-key: <API_KEY>`.
-`GET /health` es pública.
+- `POST /api/auth/login` y `POST /api/auth/registro` devuelven un **token** firmado con la `API_KEY`
+  (dura 8 horas). La página lo envía en el header `Authorization: Bearer <token>`.
+- **Panel** (`/api/usuarios`, `/api/productos`, ...): sesión de un **administrador**, o el header
+  `x-api-key: <API_KEY>` (para Postman o curl).
+- **Tienda** (`/api/tienda/...`): ver productos y perfiles es público; comprar, comentar,
+  dar me gusta, seguir y editar el perfil exigen sesión.
+- `GET /health` es pública.
 
-## Endpoints
+### Rutas de la tienda
+
+| Método | Ruta | Qué hace | Colección |
+|---|---|---|---|
+| GET | `/api/tienda/productos` | Productos con su stock | `productos`, `inventario` |
+| GET | `/api/tienda/productos/:id` | Producto con reseñas, comentarios y me gusta | `publicaciones`, `comentarios`, `me_gusta` |
+| GET | `/api/tienda/perfiles/:id` | Perfil (`yo` = el propio), seguidores, siguiendo, pedidos | `perfiles`, `seguidores`, `pedidos` |
+| POST | `/api/tienda/publicaciones` | Publica una reseña | `publicaciones` |
+| POST | `/api/tienda/comentarios` | Comenta una reseña | `comentarios` |
+| POST | `/api/tienda/me-gusta` | Da o quita me gusta (`publicacion_id` o `comentario_id`) | `me_gusta` |
+| POST | `/api/tienda/seguir/:id` | Sigue o deja de seguir | `seguidores` |
+| PUT | `/api/tienda/mi-perfil` | Guarda nombre, celular, @usuario, bio, tipo de piel, foto | `usuarios`, `perfiles` |
+| POST | `/api/tienda/pedidos` | Crea el pedido y descuenta el stock | `pedidos`, `metodos_pago`, `inventario` |
+
+## Endpoints del panel
 
 | Recurso         | Ruta                   | Colección        | Métodos                 |
 |-----------------|------------------------|------------------|-------------------------|

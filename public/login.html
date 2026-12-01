@@ -5,22 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ingresar | NaturaGlow</title>
   <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/estilos.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tienda.css">
 </head>
-<body class="pagina-login">
-  <div class="tarjeta caja-login">
-    <span class="logo">Natura<span>Glow</span></span>
-    <p>Panel de administración</p>
+<body>
+  <div class="acceso">
 
-    <form id="formulario">
-      <div id="errorFormulario" class="error-formulario" hidden></div>
-      <label for="clave">Clave de acceso</label>
-      <input type="password" id="clave" placeholder="Ingresa la API key" required>
-      <button type="submit" class="boton">Ingresar</button>
-    </form>
+    <!-- Lado izquierdo: foto y marca -->
+    <div class="acceso-foto">
+      <div class="acceso-velo"></div>
+
+      <div class="acceso-texto">
+        <div class="marca-grande">NaturaGlow</div>
+        <div class="marca-sub">Cosmética botánica · Lima, Perú</div>
+      </div>
+
+      <div class="acceso-texto acceso-frase">
+        <span class="etiqueta">Hecho despacio, a propósito</span>
+        <h2>Lo que le pones a tu piel<br>también vuelve a la tierra.</h2>
+        <p>Fórmulas de origen vegetal, ingredientes que se pueden nombrar
+           y una comunidad que comparte lo que de verdad funciona.</p>
+      </div>
+
+      <div class="acceso-texto sellos">
+        <span>100% Orgánico</span>
+        <span>Libre de crueldad</span>
+        <span>Dermatológicamente probado</span>
+      </div>
+    </div>
+
+    <!-- Lado derecho: formularios -->
+    <div class="acceso-forma">
+      <div class="caja-forma">
+
+        <span class="etiqueta-oscura">Bienvenida de vuelta</span>
+        <h1 id="titulo">Entra a tu cuenta</h1>
+        <p class="intro" id="subtitulo">Tu carrito, tus pedidos y tu perfil te esperan.</p>
+
+        <div class="pestanas">
+          <button class="pestana pestana-activa" id="pestanaEntrar" onclick="verPestana('entrar')">Iniciar sesión</button>
+          <button class="pestana" id="pestanaCrear" onclick="verPestana('crear')">Crear cuenta</button>
+        </div>
+
+        <div class="aviso" id="aviso"></div>
+
+        <!-- Iniciar sesión -->
+        <form id="formEntrar">
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" id="correo" placeholder="tu@correo.com" required>
+          </div>
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <input type="password" id="clave" placeholder="Tu contraseña" required>
+          </div>
+          <button type="submit" class="boton boton-verde boton-ancho">Entrar</button>
+        </form>
+
+        <!-- Crear cuenta (se guarda en la colección usuarios) -->
+        <form id="formCrear" class="oculto">
+          <div class="campo-doble">
+            <div class="campo">
+              <label for="nuevoNombre">Nombre completo</label>
+              <input type="text" id="nuevoNombre" placeholder="Ana Torres" minlength="2" maxlength="80" required>
+            </div>
+            <div class="campo">
+              <label for="nuevoTelefono">Celular</label>
+              <input type="tel" id="nuevoTelefono" placeholder="987654321" pattern="9[0-9]{8}" title="9 dígitos, empieza con 9">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="nuevoCorreo">Correo electrónico</label>
+            <input type="email" id="nuevoCorreo" placeholder="tu@correo.com" required>
+          </div>
+          <div class="campo">
+            <label for="nuevaClave">Contraseña</label>
+            <input type="password" id="nuevaClave" placeholder="Mínimo 6 caracteres" minlength="6" required>
+          </div>
+          <div class="campo">
+            <label for="nuevoRol">Tipo de cuenta</label>
+            <select id="nuevoRol" onchange="cambiarRol()">
+              <option value="cliente">Cliente</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <!-- Solo se ve si eligió "Administrador" -->
+          <div class="campo oculto" id="campoClaveAdmin">
+            <label for="claveAdmin">Clave de administrador</label>
+            <input type="password" id="claveAdmin" placeholder="La API_KEY del servidor">
+          </div>
+          <button type="submit" class="boton boton-verde boton-ancho">Crear mi cuenta</button>
+        </form>
+
+        <div class="pie-forma">
+          ¿Solo quieres mirar? <a href="tienda.html" class="enlace-suave">Ver la tienda sin entrar</a>
+        </div>
+
+      </div>
+    </div>
+
   </div>
 
-  <script src="js/comun.js"></script>
+  <script src="js/general.js"></script>
   <script src="js/login.js"></script>
 </body>
 </html>
