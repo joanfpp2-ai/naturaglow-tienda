@@ -39,8 +39,17 @@ const prepararPassword = async (body) => {
 module.exports = {
   ...base,
 
+  // Registro desde la tienda: siempre se crea como cliente.
+  // Solo el administrador de sistema puede crear admins u otros usuarios de sistema.
   crear: async (req, res) => {
-    req.body = await prepararPassword(req.body);
+    const esSistema = req.usuario && req.usuario.rol === "sistema";
+    const body = { ...(req.body || {}) };
+    if (!esSistema) {
+      body.rol = "cliente";
+      body.activo = true;
+      if (!body.password) return res.status(400).json({ error: "La contraseña es obligatoria" });
+    }
+    req.body = await prepararPassword(body);
     return base.crear(req, res);
   },
 
