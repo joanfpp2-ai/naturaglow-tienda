@@ -1,92 +1,72 @@
-# naturaglow-v2
+# NaturaGlow: tienda online de cosmética natural
 
-API REST (Express 5 + Mongoose) sobre la base de datos MongoDB `NATURAGLOW_DB`.
+Arquitectura de tres capas con contenedores Docker:
+
+| Capa | Qué es | Dónde está |
+|---|---|---|
+| Presentación | Tienda online para clientes y panel de gestión | `public/` (tienda) y `public/panel/` (panel) |
+| Aplicación | API REST en Node.js 22, Express 5 y Mongoose 9 | `src/` |
+| Datos | MongoDB 9.0.4 con la base `NATURAGLOW_DB` | `docker/mongo-init/` |
 
 ## Puesta en marcha
 
-Requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/) y Node.js 22+.
+Requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/maxrodev/naturaglow-v2.git
-cd naturaglow-v2
-cp .env.example .env.development   # y pon tu API_KEY
-```
-
-### Opción A: todo en Docker (base de datos + API)
-
-```bash
+git clone <este repositorio>
+cd naturaglow-tienda
+cp .env.example .env.development   # y escribe una API_KEY
 docker compose up -d --build
 ```
 
-La API queda en `http://localhost:3000`.
+- Tienda: http://localhost:3000
+- Panel de gestión: http://localhost:3000/panel/ (se entra con una cuenta de admin o de sistema)
+- Reiniciar la base con los datos iniciales: `docker compose down -v` y luego `docker compose up -d --build`
 
-### Opción B: base de datos en Docker y API con Node (para desarrollar)
+## Roles y cuentas de prueba
 
-```bash
-docker compose up -d mongo
-npm install
-npm run dev
-```
+| Rol | Qué puede hacer | Cuenta de prueba |
+|---|---|---|
+| **Cliente** | Se registra, compra, ve sus pedidos y notificaciones, publica reseñas y comenta | `ana.torres@mail.com` / `Cliente123`, o crea una cuenta nueva |
+| **Admin de tienda** | Publica productos con su imagen, maneja el inventario, las promociones, los repartidores y el estado de los pedidos | `admin@naturaglow.pe` / `Admin123` |
+| **Administrador de sistema** | Administrador general: ve y gestiona todas las colecciones desde el panel | `sistema@naturaglow.pe` / `Sistema123` |
 
-### La base de datos
+Todos entran por la misma página, `login.html`. El cliente vuelve a la tienda y los administradores pasan al panel.
 
-El contenedor `naturaglow` (MongoDB 9.0.4, puerto `27017`) crea `NATURAGLOW_DB` automáticamente
-la **primera vez** que arranca, con todas sus colecciones, validadores, índices y datos de ejemplo
-(script en `docker/mongo-init/01-naturaglow.js`). Los datos se guardan en el volumen `mongo_data`.
+## Flujo de compra
 
-- Reiniciar la base desde cero: `docker compose down -v` y luego `docker compose up -d`.
-- Si ya tienes otro contenedor llamado `naturaglow` o usando el puerto 27017, detenlo y
-  elimínalo primero: `docker stop naturaglow` y `docker rm naturaglow`.
-
-## Interfaz web (capa de presentación)
-
-Con el servidor encendido abre `http://localhost:3000` e ingresa la `API_KEY` como clave de acceso.
-
-Está hecha con HTML, CSS y JavaScript sin librerías, en la carpeta `public/`:
-
-```
-public/
-├── index.html          Inicio: resumen de la tienda
-├── login.html          Ingreso con la clave de acceso
-├── productos.html      ... una página por cada colección
-├── css/estilos.css     Estilos de todo el sitio
-├── img/icono.svg
-└── js/
-    ├── comun.js        Funciones compartidas (API, menú, formatos, avisos)
-    └── productos.js    ... un archivo por página
-```
+1. **Catálogo** (`index.html`): productos con imagen, precio y stock real (`GET /api/productos`, `GET /api/inventario`).
+2. **Ficha del producto** (`producto.html`): detalle, reseñas y comentarios (`GET /api/publicaciones`, `GET /api/comentarios`).
+3. **Carrito** (`carrito.html`): se guarda en el navegador; acepta códigos como `NATURA10` (`GET /api/promociones`).
+4. **Registro** (`registro.html`): `POST /api/usuarios` crea la cuenta como cliente, `POST /api/auth/login` inicia sesión y `POST /api/perfiles` crea su perfil de la comunidad.
+5. **Compra** (`checkout.html`): dirección y método de pago (`POST /api/metodos-pago`), luego `POST /api/pedidos`.
+   La API toma los precios reales, aplica el descuento y el envío (S/ 10, gratis desde S/ 150), valida el stock, lo descuenta del inventario, deja el pedido como pagado y crea una notificación.
+6. **Mis pedidos** (`mis-pedidos.html`): pedidos y notificaciones del cliente. Cuando el admin cambia el estado a enviado o entregado, el cliente recibe un aviso.
 
 ## Autenticación
 
-Todas las rutas bajo `/api` exigen el header `x-api-key: <API_KEY>`.
-`GET /health` es pública.
+- `POST /api/auth/login` con `{ email, password }` devuelve un token. Se envía como `Authorization: Bearer <token>`.
+- La cabecera `x-api-key: <API_KEY>` sigue funcionando para Postman y se trata como rol sistema.
+- Las contraseñas se guardan cifradas con bcrypt y nunca se devuelven.
 
-## Endpoints
+## Endpoints y permisos
 
-| Recurso         | Ruta                   | Colección        | Métodos                 |
-|-----------------|------------------------|------------------|-------------------------|
-| Usuarios        | `/api/usuarios`        | `usuarios`       | GET, POST, PUT, DELETE  |
-| Perfiles        | `/api/perfiles`        | `perfiles`       | GET, POST, PUT, DELETE  |
-| Productos       | `/api/productos`       | `productos`      | GET, POST, PUT, DELETE  |
-| Inventario      | `/api/inventario`      | `inventario`     | GET, POST, PUT, DELETE  |
-| Métodos de pago | `/api/metodos-pago`    | `metodos_pago`   | GET, POST, PUT, DELETE  |
-| Repartidores    | `/api/repartidores`    | `repartidores`   | GET, POST, PUT, DELETE  |
-| Pedidos         | `/api/pedidos`         | `pedidos`        | GET, POST, PUT, DELETE  |
-| Promociones     | `/api/promociones`     | `promociones`    | GET, POST, PUT, DELETE  |
-| Notificaciones  | `/api/notificaciones`  | `notificaciones` | GET, POST, PUT, DELETE  |
-| Publicaciones   | `/api/publicaciones`   | `publicaciones`  | GET, POST, PUT, DELETE  |
-| Comentarios     | `/api/comentarios`     | `comentarios`    | GET, POST, PUT, DELETE  |
+Cada recurso tiene `GET /`, `GET /:id`, `POST /`, `PUT /:id` y `DELETE /:id`. Los permisos están en `src/config/permisos.js`.
 
-Cada recurso: `GET /` (lista), `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`.
+| Recurso | Leer | Crear | Editar / borrar |
+|---|---|---|---|
+| `/api/productos`, `/api/inventario`, `/api/promociones` | público | admin, sistema | admin, sistema |
+| `/api/publicaciones`, `/api/comentarios` | público | clientes con sesión, admin y sistema | el autor, admin o sistema |
+| `/api/pedidos` | el cliente ve solo los suyos; admin y sistema ven todos | cliente (compra), admin, sistema | admin, sistema |
+| `/api/metodos-pago` | el cliente ve solo los suyos; admin y sistema ven todos | cliente, sistema | el dueño o sistema |
+| `/api/notificaciones` | el cliente ve solo las suyas | admin, sistema | el dueño (marcar como leída) |
+| `/api/perfiles` | con sesión | cliente, sistema | el dueño o sistema |
+| `/api/usuarios` | admin, sistema | público (registro como cliente) | sistema |
+| `/api/repartidores` | admin, sistema | admin, sistema | admin, sistema |
 
 ### Parámetros de listado
 
-- `?page=1&limit=50` — paginación (máx. 100 por página).
-- `?sort=-fecha` — orden (`-` = descendente).
-- `?campo=valor` — filtro por cualquier campo del modelo. Ej: `/api/comentarios?publicacion_id=...`, `/api/pedidos?estado=pagado`.
-- `?populate=true` — rellena las referencias (ej. en pedidos trae usuario, método de pago, repartidor y productos).
-
-### Notas
-
-- **Usuarios:** envía `password` en texto plano; se guarda solo el hash bcrypt en `password_hash`, que nunca se devuelve.
-- Los modelos replican los validadores `$jsonSchema` de la BD; los errores de validación devuelven `400` con el detalle por campo, y los duplicados `409`.
+- `?page=1&limit=50`: paginación, con un máximo de 100 por página.
+- `?sort=-fecha`: orden; el `-` es descendente.
+- `?campo=valor`: filtro por cualquier campo del modelo.
+- `?populate=true`: rellena las referencias.
