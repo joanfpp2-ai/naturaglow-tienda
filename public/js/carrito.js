@@ -2,6 +2,7 @@
 // El pedido se guarda en la colección "pedidos" (el precio lo calcula el servidor).
 
 const ENVIO = 12;
+let promocion = null; // el código aplicado: { codigo, tipo, descuento, categoria, monto_minimo }
 
 // ---------- Líneas del carrito ----------
 
@@ -61,9 +62,53 @@ function mostrarCarrito() {
 
   document.getElementById("lineas").innerHTML = html;
   document.getElementById("tituloCarrito").textContent = totalUnidades() + " artículos";
+  // El descuento aquí es solo una vista previa: el total real lo calcula el servidor al pagar
+  const { descuento, envio } = calcularDescuento(lista, subtotal);
+
   document.getElementById("subtotal").textContent = formatoSoles(subtotal);
-  document.getElementById("envio").textContent = formatoSoles(ENVIO);
-  document.getElementById("total").textContent = formatoSoles(subtotal + ENVIO);
+  document.getElementById("envio").textContent = envio === 0 ? "Gratis" : formatoSoles(envio);
+  document.getElementById("lineaDescuento").className = descuento > 0 ? "resumen-linea" : "resumen-linea oculto";
+  document.getElementById("textoDescuento").textContent = promocion ? "Descuento " + promocion.codigo : "Descuento";
+  document.getElementById("descuento").textContent = "- " + formatoSoles(descuento);
+  document.getElementById("total").textContent = formatoSoles(subtotal - descuento + envio);
+}
+
+// ---------- Código de descuento ----------
+
+// Mismas reglas que usa el servidor (tienda.controller.js -> aplicarPromocion)
+function calcularDescuento(lista, subtotal) {
+  if (!promocion) return { descuento: 0, envio: ENVIO };
+  if (promocion.monto_minimo && subtotal < promocion.monto_minimo) return { descuento: 0, envio: ENVIO };
+  if (promocion.tipo === "envio") return { descuento: 0, envio: 0 };
+
+  let base = 0;
+  for (const item of lista) {
+    if (!promocion.categoria || item.categoria === promocion.categoria) {
+      base = base + item.precio * item.cantidad;
+    }
+  }
+  return { descuento: Math.round(base * promocion.descuento) / 100, envio: ENVIO };
+}
+
+// GET /api/tienda/promociones/:codigo -> revisa que el código exista y esté vigente
+async function aplicarCodigo() {
+  const codigo = document.getElementById("codigo").value.trim().toUpperCase();
+  const mensaje = document.getElementById("mensajeCodigo");
+  if (!codigo) {
+    promocion = null;
+    mensaje.textContent = "";
+    mostrarCarrito();
+    return;
+  }
+  try {
+    promocion = await peticion("/tienda/promociones/" + encodeURIComponent(codigo));
+    mensaje.textContent = "Código aplicado: " + (promocion.descripcion || promocion.codigo);
+    if (promocion.monto_minimo) mensaje.textContent += ` (desde ${formatoSoles(promocion.monto_minimo)})`;
+  } catch (error) {
+    promocion = null;
+    mensaje.textContent = error.message;
+  }
+  mostrarCarrito();
 }
 
 // ---------- Pago ----------
@@ -111,6 +156,7 @@ async function pagar(evento) {
     items: leerCarrito().map((item) => ({ producto_id: item._id, cantidad: item.cantidad })),
     direccion: document.getElementById("direccion").value.trim(),
     pago: pago,
+    codigo_promocion: promocion ? promocion.codigo : undefined,
   };
 
   const boton = evento.target.querySelector("button[type=submit]");

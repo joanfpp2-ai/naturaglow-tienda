@@ -3,6 +3,7 @@ const Inventario = require("../models/inventario.model");
 const Pedido = require("../models/pedido.model");
 const MetodoPago = require("../models/metodoPago.model");
 const Notificacion = require("../models/notificacion.model");
+const Promocion = require("../models/promocion.model");
 
 const ENVIO = 12; // costo fijo de envío en soles
 
@@ -35,6 +36,51 @@ async function listarProductos(req, res) {
   res.json(productos);
 }
 
+// ---------- Códigos de promoción ----------
+
+// Busca un código activo y vigente hoy (NATURA10, ENVIOGRATIS, ...)
+async function buscarPromocion(codigo) {
+  const promo = await Promocion.findOne({ codigo: String(codigo).trim().toUpperCase(), activa: true });
+  const hoy = new Date();
+  if (!promo || (promo.inicio && promo.inicio > hoy) || (promo.fin && promo.fin < hoy)) {
+    throw error(400, "El código no existe o ya venció");
+  }
+  return promo;
+}
+
+// Calcula cuánto descuenta un código sobre las líneas del pedido.
+// Devuelve { descuento, envio }
+function aplicarPromocion(promo, lineas, subtotal) {
+  if (promo.monto_minimo && subtotal < promo.monto_minimo) {
+    throw error(400, `El código ${promo.codigo} aplica desde S/ ${promo.monto_minimo}`);
+  }
+  if (promo.tipo === "envio") {
+    return { descuento: 0, envio: 0 };
+  }
+  // tipo "porcentaje": solo sobre los productos de su categoría (o todos si no tiene)
+  let base = 0;
+  for (const linea of lineas) {
+    if (!promo.categoria || linea.categoria === promo.categoria) {
+      base = base + linea.precio_unitario * linea.cantidad;
+    }
+  }
+  if (base === 0) throw error(400, `El código ${promo.codigo} solo aplica a ${promo.categoria}`);
+  return { descuento: Math.round(base * promo.descuento) / 100, envio: ENVIO };
+}
+
+// GET /api/tienda/promociones/:codigo   (el carrito lo usa para mostrar el descuento antes de pagar)
+async function verPromocion(req, res) {
+  const promo = await buscarPromocion(req.params.codigo);
+  res.json({
+    codigo: promo.codigo,
+    descripcion: promo.descripcion,
+    tipo: promo.tipo,
+    descuento: promo.descuento,
+    categoria: promo.categoria,
+    monto_minimo: promo.monto_minimo,
+  });
+}
+
 // Busca un método de pago igual del usuario; si no tiene, lo crea
 async function obtenerMetodoPago(usuarioId, pago) {
   const datos = { usuario_id: usuarioId, tipo: pago.tipo };
@@ -51,9 +97,9 @@ async function obtenerMetodoPago(usuarioId, pago) {
 }
 
 // POST /api/tienda/pedidos
-// Recibe: { items: [{ producto_id, cantidad }], direccion, pago: { tipo, numero | marca + ultimos_digitos } }
+// Recibe: { items: [{ producto_id, cantidad }], direccion, pago: { tipo, numero | marca + ultimos_digitos }, codigo_promocion }
 async function crearPedido(req, res) {
-  const { items, direccion, pago } = req.body || {};
+  const { items, direccion, pago, codigo_promocion } = req.body || {};
 
   if (!Array.isArray(items) || items.length === 0) {
     throw error(400, "El carrito está vacío");
@@ -74,11 +120,22 @@ async function crearPedido(req, res) {
     const almacen = await Inventario.findOne({ producto_id: producto._id, stock: { $gte: cantidad } });
     if (!almacen) throw error(400, `No hay stock suficiente de "${producto.nombre}"`);
 
-    lineas.push({ producto_id: producto._id, cantidad: cantidad, precio_unitario: producto.precio, almacen: almacen });
+    lineas.push({ producto_id: producto._id, cantidad: cantidad, precio_unitario: producto.precio, categoria: producto.categoria, almacen: almacen });
     subtotal = subtotal + producto.precio * cantidad;
   }
 
   subtotal = Math.round(subtotal * 100) / 100;
+
+  // Código de promoción (opcional)
+  let descuento = 0;
+  let envio = ENVIO;
+  let promo = null;
+  if (codigo_promocion) {
+    promo = await buscarPromocion(codigo_promocion);
+    ({ descuento, envio } = aplicarPromocion(promo, lineas, subtotal));
+  }
+  const total = Math.round((subtotal - descuento + envio) * 100) / 100;
+
   const metodo = await obtenerMetodoPago(req.usuario.id, pago);
 
   const pedido = await Pedido.create({
@@ -86,8 +143,10 @@ async function crearPedido(req, res) {
     metodo_pago_id: metodo._id,
     items: lineas.map((l) => ({ producto_id: l.producto_id, cantidad: l.cantidad, precio_unitario: l.precio_unitario })),
     subtotal: subtotal,
-    envio: ENVIO,
-    total: subtotal + ENVIO,
+    envio: envio,
+    descuento: descuento || undefined,
+    codigo_promocion: promo ? promo.codigo : undefined,
+    total: total,
     estado: "pagado",
     direccion: direccion,
     fecha_pago: new Date(),
@@ -107,4 +166,19 @@ async function crearPedido(req, res) {
   res.status(201).json(pedido);
 }
 
-module.exports = { listarProductos, crearPedido, stockPorProducto };
+// ---------- Notificaciones del cliente ----------
+
+// GET /api/tienda/notificaciones   -> las del usuario que inició sesión
+async function misNotificaciones(req, res) {
+  const lista = await Notificacion.find({ usuario_id: req.usuario.id }).sort("-fecha").limit(20);
+  res.json(lista);
+}
+
+// PUT /api/tienda/notificaciones/:id/leida   -> solo puede marcar las suyas
+async function marcarLeida(req, res) {
+  const resultado = await Notificacion.updateOne({ _id: req.params.id, usuario_id: req.usuario.id }, { $set: { leida: true } });
+  if (resultado.matchedCount === 0) throw error(404, "Notificación no encontrada");
+  res.json({ mensaje: "Notificación leída" });
+}
+
+module.exports = { listarProductos, crearPedido, stockPorProducto, verPromocion, misNotificaciones, marcarLeida };

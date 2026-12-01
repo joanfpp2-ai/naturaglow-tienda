@@ -22,7 +22,7 @@ function crearCabecera() {
 
   let derecha = "";
   if (sesion) {
-    if (sesion.usuario.rol === "admin") {
+    if (sesion.usuario.rol === "admin" || sesion.usuario.rol === "sistema") {
       derecha += '<a href="index.html">Panel</a>';
     }
     derecha += `<a href="perfil.html">${limpiar(sesion.usuario.nombre.split(" ")[0])}</a>`;
@@ -79,6 +79,7 @@ function agregarAlCarrito(producto, cantidad) {
       _id: producto._id,
       nombre: producto.nombre,
       precio: producto.precio,
+      categoria: producto.categoria, // para calcular los códigos de descuento por categoría
       imagen: producto.imagen,
       cantidad: cantidad,
     });

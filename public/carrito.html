@@ -26,8 +26,19 @@
         <form class="resumen" id="formPago">
           <h3>Resumen</h3>
           <div class="resumen-linea"><span>Subtotal</span><span id="subtotal">S/ 0.00</span></div>
+          <div class="resumen-linea oculto" id="lineaDescuento"><span id="textoDescuento">Descuento</span><span id="descuento">- S/ 0.00</span></div>
           <div class="resumen-linea"><span>Envío a Lima</span><span id="envio">S/ 12.00</span></div>
           <div class="resumen-total"><span>Total</span><span id="total">S/ 0.00</span></div>
+
+          <!-- Código de promoción (NATURA10, ENVIOGRATIS, LAVANDA20...) -->
+          <div class="campo">
+            <label for="codigo">Código de descuento</label>
+            <div class="fila-codigo">
+              <input type="text" id="codigo" maxlength="20" placeholder="NATURA10">
+              <button type="button" class="boton boton-borde boton-chico" onclick="aplicarCodigo()">Aplicar</button>
+            </div>
+            <p class="tenue" id="mensajeCodigo"></p>
+          </div>
 
           <div class="campo">
             <label for="direccion">Dirección de entrega</label>

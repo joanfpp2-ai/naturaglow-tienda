@@ -1233,3 +1233,50 @@ ul {
   .pie-bajo { display: block; }
   .menu-derecha { gap: 12px; }
 }
+
+/* ===== Código de descuento en el carrito ===== */
+.fila-codigo {
+  display: flex;
+  gap: 8px;
+}
+
+.fila-codigo input {
+  flex: 1;
+  text-transform: uppercase;
+}
+
+/* ===== Notificaciones en el perfil ===== */
+.lista-notificaciones {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lista-notificaciones li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid #E2DACB;
+  font-size: 14px;
+}
+
+.lista-notificaciones li:last-child {
+  border-bottom: none;
+}
+
+.lista-notificaciones li.no-leida span:first-child {
+  font-weight: 600;
+}
+
+.boton-texto {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--verde-noche);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}

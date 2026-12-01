@@ -95,10 +95,41 @@ function mostrarPedidos() {
           <strong>${formatoSoles(pedido.total)}</strong>
           <span class="tenue"> · ${formatoFecha(pedido.fecha)}</span>
           <span class="estado">${limpiar(pedido.estado)}</span>
+          ${pedido.codigo_promocion ? `<span class="tenue"> · ${limpiar(pedido.codigo_promocion)}: - ${formatoSoles(pedido.descuento || 0)}</span>` : ""}
           <p class="tenue">${limpiar(productos)}</p>
         </div>`;
     })
     .join("");
+}
+
+// ---------- Mis notificaciones ----------
+
+// GET /api/tienda/notificaciones -> avisos de compra y de envío del cliente
+async function mostrarNotificaciones() {
+  const lista = document.getElementById("notificaciones");
+  try {
+    const notificaciones = await peticion("/tienda/notificaciones");
+    if (notificaciones.length === 0) {
+      lista.innerHTML = '<li class="tenue">No tienes notificaciones.</li>';
+      return;
+    }
+    lista.innerHTML = notificaciones
+      .map((n) => `
+        <li class="${n.leida ? "" : "no-leida"}">
+          <span>${limpiar(n.texto)}</span>
+          <span class="tenue">${formatoFecha(n.fecha)}</span>
+          ${n.leida ? "" : `<button class="boton-texto" onclick="marcarLeida('${n._id}')">Marcar como leída</button>`}
+        </li>`)
+      .join("");
+  } catch (error) {
+    lista.innerHTML = `<li class="tenue">${limpiar(error.message)}</li>`;
+  }
+}
+
+// PUT /api/tienda/notificaciones/:id/leida
+async function marcarLeida(id) {
+  await peticion("/tienda/notificaciones/" + id + "/leida", "PUT");
+  mostrarNotificaciones();
 }
 
 // ---------- Editar mi perfil ----------
@@ -180,6 +211,8 @@ async function cargarPerfil() {
     if (datosPerfil.es_mio) {
       document.getElementById("cajaPedidos").className = "caja";
       mostrarPedidos();
+      document.getElementById("cajaNotificaciones").className = "caja";
+      mostrarNotificaciones();
     }
   } catch (error) {
     document.getElementById("cabezaPerfil").innerHTML = `<p>${error.message}</p>`;

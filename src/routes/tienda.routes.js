@@ -12,6 +12,7 @@ router.use(leerSesion);
 router.get("/productos", tienda.listarProductos);
 router.get("/productos/:id", social.verProducto);
 router.get("/perfiles/:id", social.verPerfil);
+router.get("/promociones/:codigo", tienda.verPromocion);
 
 // Para todo lo demás hay que haber iniciado sesión
 router.post("/pedidos", requiereSesion, tienda.crearPedido);
@@ -20,5 +21,7 @@ router.post("/comentarios", requiereSesion, social.crearComentario);
 router.post("/me-gusta", requiereSesion, social.darMeGusta);
 router.post("/seguir/:id", requiereSesion, social.seguir);
 router.put("/mi-perfil", requiereSesion, social.guardarMiPerfil);
+router.get("/notificaciones", requiereSesion, tienda.misNotificaciones);
+router.put("/notificaciones/:id/leida", requiereSesion, tienda.marcarLeida);
 
 module.exports = router;

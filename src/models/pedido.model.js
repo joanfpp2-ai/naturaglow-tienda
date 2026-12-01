@@ -27,6 +27,8 @@ const pedidoSchema = new mongoose.Schema(
     },
     subtotal: { type: Number, min: 0 },
     envio: { type: Number, min: 0 },
+    descuento: { type: Number, min: 0 },          // lo que se descontó con un código
+    codigo_promocion: { type: String, trim: true }, // el código que usó el cliente
     total: { type: Number, required: true, min: 0 },
     estado: {
       type: String,
