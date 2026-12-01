@@ -51,10 +51,37 @@ Con el servidor encendido abre `http://localhost:3000/login.html`.
 
 | Cuenta de prueba | Correo | Contraseña | Entra a |
 |---|---|---|---|
-| Administrador | `admin@naturaglow.pe` | `123456` | Panel (`index.html`) |
+| Administrador de sistema | `sistema@naturaglow.pe` | `123456` | Panel completo (`index.html`) |
+| Admin de tienda | `admin@naturaglow.pe` | `123456` | Panel, solo la sección Tienda |
 | Cliente | `ana.torres@mail.com` | `123456` | Tienda (`tienda.html`) |
 
-Desde "Crear cuenta" se registran clientes o administradores (para un administrador se pide la `API_KEY`).
+Desde "Crear cuenta" se registran clientes o administradores de tienda (para un administrador se pide la `API_KEY`).
+El administrador de sistema crea o cambia el rol de cualquier usuario desde el panel.
+
+### Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Cliente** | Compra en la tienda, usa códigos de descuento, ve sus pedidos y notificaciones en su perfil, publica reseñas, comenta, da me gusta y sigue a otros clientes |
+| **Admin de tienda** (`admin`) | Gestiona productos, inventario, pedidos, promociones y repartidores. Puede consultar usuarios, perfiles, pagos y la comunidad, pero no modificarlos |
+| **Administrador de sistema** (`sistema`) | Administrador general: ve y modifica todas las colecciones desde el panel |
+
+Las reglas están en `src/middlewares/apiKey.js` (quién entra al panel) y `src/middlewares/roles.js`
+(qué colecciones solo modifica el administrador de sistema), y se aplican en `src/routes/index.js`.
+
+### Códigos de descuento
+
+En el carrito el cliente escribe un código de la colección `promociones`. El servidor revisa que esté
+activo y vigente y calcula el descuento al crear el pedido (`src/controllers/tienda.controller.js`):
+
+| Código | Qué hace |
+|---|---|
+| `NATURA10` | 10 % en cuidado facial |
+| `LAVANDA20` | 20 % en aromaterapia |
+| `ENVIOGRATIS` | Envío gratis desde S/ 150 |
+
+El pedido guarda el `descuento` y el `codigo_promocion`. Cuando el admin cambia el estado de un pedido
+a enviado, entregado o cancelado, el cliente recibe una notificación.
 
 Está hecha con HTML, CSS y JavaScript sin librerías, en la carpeta `public/`:
 
@@ -85,8 +112,8 @@ public/
 
 - `POST /api/auth/login` y `POST /api/auth/registro` devuelven un **token** firmado con la `API_KEY`
   (dura 8 horas). La página lo envía en el header `Authorization: Bearer <token>`.
-- **Panel** (`/api/usuarios`, `/api/productos`, ...): sesión de un **administrador**, o el header
-  `x-api-key: <API_KEY>` (para Postman o curl).
+- **Panel** (`/api/usuarios`, `/api/productos`, ...): sesión de un **admin de tienda** o de un
+  **administrador de sistema**, o el header `x-api-key: <API_KEY>` (para Postman o curl, con todos los permisos).
 - **Tienda** (`/api/tienda/...`): ver productos y perfiles es público; comprar, comentar,
   dar me gusta, seguir y editar el perfil exigen sesión.
 - `GET /health` es pública.
@@ -103,7 +130,10 @@ public/
 | POST | `/api/tienda/me-gusta` | Da o quita me gusta (`publicacion_id` o `comentario_id`) | `me_gusta` |
 | POST | `/api/tienda/seguir/:id` | Sigue o deja de seguir | `seguidores` |
 | PUT | `/api/tienda/mi-perfil` | Guarda nombre, celular, @usuario, bio, tipo de piel, foto | `usuarios`, `perfiles` |
-| POST | `/api/tienda/pedidos` | Crea el pedido y descuenta el stock | `pedidos`, `metodos_pago`, `inventario` |
+| POST | `/api/tienda/pedidos` | Crea el pedido, aplica el código de descuento y descuenta el stock | `pedidos`, `metodos_pago`, `inventario`, `promociones` |
+| GET | `/api/tienda/promociones/:codigo` | Revisa si un código existe y está vigente | `promociones` |
+| GET | `/api/tienda/notificaciones` | Notificaciones del cliente que inició sesión | `notificaciones` |
+| PUT | `/api/tienda/notificaciones/:id/leida` | Marca una notificación propia como leída | `notificaciones` |
 
 ## Endpoints del panel
 
