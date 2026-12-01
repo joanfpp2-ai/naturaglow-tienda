@@ -57,8 +57,11 @@ function rutaImagen(imagen) {
   return /^https?:\/\//.test(imagen) ? limpiar(imagen) : "../" + limpiar(imagen);
 }
 
+// Solo se carga la vista previa cuando la ruta ya parece completa
 function mostrarVistaImagen() {
-  document.getElementById("vistaImagen").src = rutaImagen(valor("imagen"));
+  const imagen = valor("imagen");
+  const completa = /^https?:\/\//.test(imagen) || /\.(svg|png|jpe?g|webp|gif)$/i.test(imagen);
+  document.getElementById("vistaImagen").src = rutaImagen(completa ? imagen : "");
 }
 
 function nuevoProducto() {

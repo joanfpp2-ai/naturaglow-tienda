@@ -146,6 +146,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--verde-
 .detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .detalle .foto-grande { border-radius: 20px; overflow: hidden; box-shadow: var(--sombra); background: var(--blanco); }
 .detalle h1 { font-size: 36px; }
+.etiqueta-categoria { display: inline-block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--verde); text-transform: uppercase; letter-spacing: .5px; }
 .detalle .precio { font-size: 30px; margin: 8px 0 16px; }
 .lista-datos { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
 .lista-datos li { display: flex; gap: 8px; }

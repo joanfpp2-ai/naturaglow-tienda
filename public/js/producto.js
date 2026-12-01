@@ -26,7 +26,7 @@ function mostrarDetalle() {
   document.getElementById("detalle").innerHTML = `
     <div class="foto-grande"><img src="${imagenDe(p)}" alt="${limpiar(p.nombre)}"></div>
     <div>
-      <span class="producto"><span class="categoria">${limpiar(p.categoria)}</span></span>
+      <span class="etiqueta-categoria">${limpiar(p.categoria)}</span>
       <h1>${limpiar(p.nombre)}</h1>
       <div class="precio">${soles(p.precio)}</div>
       <ul class="lista-datos">

@@ -20,7 +20,7 @@ module.exports = {
     propio: "usuario_id", propioEn: ["leer", "crear"],
   },
   "metodos-pago": {
-    leer: ["cliente", "sistema"], crear: ["cliente", "sistema"], editar: ["cliente", "sistema"], borrar: ["cliente", "sistema"],
+    leer: TODOS, crear: ["cliente", "sistema"], editar: ["cliente", "sistema"], borrar: ["cliente", "sistema"],
     propio: "usuario_id", propioEn: ["leer", "crear", "editar", "borrar"],
   },
   notificaciones: {

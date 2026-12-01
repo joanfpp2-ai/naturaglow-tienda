@@ -38,7 +38,7 @@ function mostrarUsuarios() {
       <tr>
         <td><strong>${limpiar(usuario.nombre)}</strong><br><span class="tenue">${limpiar(usuario.email)}</span></td>
         <td>${limpiar(usuario.telefono) || "—"}</td>
-        <td>${usuario.rol === "admin" ? etiqueta("Administrador", "azul") : etiqueta("Cliente", "")}</td>
+        <td>${{ admin: etiqueta("Admin de tienda", "azul"), sistema: etiqueta("Administrador de sistema", "verde") }[usuario.rol] || etiqueta("Cliente", "")}</td>
         <td>${usuario.activo ? etiqueta("Activo", "verde") : etiqueta("Inactivo", "rojo")}</td>
         <td>${formatoFecha(usuario.fecha_registro)}</td>
         <td class="acciones">
