@@ -613,3 +613,50 @@ dialog h2 {
     font-size: 22px;
   }
 }
+
+/* Usuario de la sesión en el menú */
+.menu-usuario {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.menu-usuario span {
+  display: block;
+  margin-top: 2px;
+  color: #a8cf9f;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Miniatura e imagen del producto */
+.miniatura {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--crema);
+}
+
+.vista-imagen {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--borde);
+  background: var(--crema);
+}
+
+.fila-imagen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fila-imagen input {
+  flex: 1;
+}

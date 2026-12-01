@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Productos | NaturaGlow</title>
-  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="../img/icono.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -33,6 +33,7 @@
       <table>
         <thead>
           <tr>
+            <th></th>
             <th>Nombre</th>
             <th>Categoría</th>
             <th>Precio</th>
@@ -85,8 +86,25 @@
           </label>
         </div>
         <div class="campo completo">
-          <label for="imagen">Imagen (ruta)</label>
-          <input type="text" id="imagen" maxlength="200" placeholder="img/productos/1.jpg">
+          <label for="imagen">Imagen (elige una de la lista o pega la dirección de una imagen)</label>
+          <div class="fila-imagen">
+            <img id="vistaImagen" class="vista-imagen" src="../img/icono.svg" alt="">
+            <input type="text" id="imagen" maxlength="200" list="imagenesDisponibles" placeholder="img/productos/crema-aloe.svg" oninput="mostrarVistaImagen()">
+          </div>
+          <datalist id="imagenesDisponibles">
+            <option value="img/productos/aceite-argan.svg"></option>
+            <option value="img/productos/aceite-eucalipto.svg"></option>
+            <option value="img/productos/aceite-lavanda.svg"></option>
+            <option value="img/productos/acondicionador-coco.svg"></option>
+            <option value="img/productos/bruma-manzanilla.svg"></option>
+            <option value="img/productos/contorno-pepino.svg"></option>
+            <option value="img/productos/crema-aloe.svg"></option>
+            <option value="img/productos/mascarilla-arcilla.svg"></option>
+            <option value="img/productos/mascarilla-palta.svg"></option>
+            <option value="img/productos/serum-vitamina-c.svg"></option>
+            <option value="img/productos/shampoo-romero.svg"></option>
+            <option value="img/productos/tonico-rosas.svg"></option>
+          </datalist>
         </div>
         <div class="campo completo">
           <label for="ingredientes">Ingredientes</label>

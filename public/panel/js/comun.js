@@ -4,19 +4,38 @@ const API = "/api";
 
 // ---------- Sesión ----------
 
-function obtenerClave() {
-  return localStorage.getItem("claveApi");
+// La sesión la crea la página de ingreso de la tienda (../login.html)
+function obtenerSesion() {
+  try {
+    return JSON.parse(localStorage.getItem("ng_sesion")) || null;
+  } catch {
+    return null;
+  }
 }
 
+function rolActual() {
+  const sesion = obtenerSesion();
+  return sesion ? sesion.usuario.rol : null;
+}
+
+// Páginas que solo ve el administrador de sistema
+const PAGINAS_SISTEMA = ["usuarios.html", "perfiles.html", "metodos-pago.html", "notificaciones.html", "publicaciones.html", "comentarios.html"];
+
 function verificarSesion() {
-  if (!obtenerClave()) {
-    window.location.href = "login.html";
+  const rol = rolActual();
+  if (rol !== "admin" && rol !== "sistema") {
+    window.location.href = "../login.html?volver=panel";
+    return;
+  }
+  const pagina = window.location.pathname.split("/").pop();
+  if (rol === "admin" && PAGINAS_SISTEMA.includes(pagina)) {
+    window.location.href = "index.html";
   }
 }
 
 function cerrarSesion() {
-  localStorage.removeItem("claveApi");
-  window.location.href = "login.html";
+  localStorage.removeItem("ng_sesion");
+  window.location.href = "../index.html";
 }
 
 // ---------- Conexión con la API ----------
@@ -24,7 +43,7 @@ function cerrarSesion() {
 async function peticion(ruta, metodo = "GET", datos = null) {
   const opciones = {
     method: metodo,
-    headers: { "x-api-key": obtenerClave() },
+    headers: { Authorization: "Bearer " + (obtenerSesion() || {}).token },
   };
 
   if (datos) {
@@ -41,7 +60,7 @@ async function peticion(ruta, metodo = "GET", datos = null) {
 
   if (respuesta.status === 401) {
     cerrarSesion();
-    throw new Error("La clave de acceso no es válida");
+    throw new Error("Tu sesión venció, vuelve a iniciar sesión");
   }
 
   const json = await respuesta.json();
@@ -112,15 +131,23 @@ function crearMenu() {
   html += "<nav>";
   html += `<a href="index.html" class="${paginaActual === "index.html" ? "activo" : ""}">Inicio</a>`;
 
+  // El admin de la tienda solo ve la sección Tienda; el administrador de sistema ve todo
+  const rol = rolActual();
   for (const seccion of secciones) {
+    const paginas = seccion.paginas.filter(([archivo]) => rol === "sistema" || !PAGINAS_SISTEMA.includes(archivo));
+    if (paginas.length === 0) continue;
     html += `<p class="menu-titulo">${seccion.titulo}</p>`;
-    for (const [archivo, nombre] of seccion.paginas) {
+    for (const [archivo, nombre] of paginas) {
       const clase = archivo === paginaActual ? "activo" : "";
       html += `<a href="${archivo}" class="${clase}">${nombre}</a>`;
     }
   }
+  html += '<p class="menu-titulo">Tienda online</p><a href="../index.html">Ver la tienda</a>';
 
   html += "</nav>";
+  const sesion = obtenerSesion();
+  const nombreRol = rol === "sistema" ? "Administrador de sistema" : "Administrador de tienda";
+  html += `<p class="menu-usuario">${limpiar(sesion.usuario.nombre)}<span>${nombreRol}</span></p>`;
   html += '<button class="salir" onclick="cerrarSesion()">Cerrar sesión</button>';
 
   document.getElementById("menu").innerHTML = html;

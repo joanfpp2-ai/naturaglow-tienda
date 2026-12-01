@@ -29,13 +29,14 @@ function mostrarProductos() {
   });
 
   if (lista.length === 0) {
-    tabla.innerHTML = filaVacia(7, "No se encontraron productos");
+    tabla.innerHTML = filaVacia(8, "No se encontraron productos");
     return;
   }
 
   tabla.innerHTML = lista
     .map((producto) => `
       <tr>
+        <td><img class="miniatura" src="${rutaImagen(producto.imagen)}" alt=""></td>
         <td><strong>${limpiar(producto.nombre)}</strong></td>
         <td>${limpiar(producto.categoria)}</td>
         <td>${formatoSoles(producto.precio)}</td>
@@ -50,10 +51,21 @@ function mostrarProductos() {
     .join("");
 }
 
+// Las rutas de la base son relativas a la tienda (img/...); el panel está un nivel más abajo
+function rutaImagen(imagen) {
+  if (!imagen) return "../img/icono.svg";
+  return /^https?:\/\//.test(imagen) ? limpiar(imagen) : "../" + limpiar(imagen);
+}
+
+function mostrarVistaImagen() {
+  document.getElementById("vistaImagen").src = rutaImagen(valor("imagen"));
+}
+
 function nuevoProducto() {
   idEditando = null;
   formulario.reset();
   document.getElementById("tituloModal").textContent = "Nuevo producto";
+  mostrarVistaImagen();
   mostrarErrorFormulario("");
   modal.showModal();
 }
@@ -69,6 +81,7 @@ function editarProducto(id) {
   document.getElementById("envase").value = producto.envase || "";
   document.getElementById("organico").checked = producto.organico;
   document.getElementById("imagen").value = producto.imagen || "";
+  mostrarVistaImagen();
   document.getElementById("ingredientes").value = (producto.ingredientes || []).join(", ");
 
   mostrarErrorFormulario("");
