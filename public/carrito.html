@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <main class="seccion">
+    <div class="contenedor">
+      <h1>Tu carrito</h1>
+      <div class="dos-paneles">
+        <div class="tarjeta" id="lineas"><p class="vacio">Cargando carrito...</p></div>
+        <aside class="tarjeta resumen">
+          <h3>Resumen</h3>
+          <div id="montos"></div>
+          <form class="codigo" id="formCodigo">
+            <input id="codigo" placeholder="Código de descuento" maxlength="20">
+            <button class="boton secundario">Aplicar</button>
+          </form>
+          <div id="mensajeCodigo" class="alerta" hidden></div>
+          <button class="boton ancho grande" id="botonComprar" onclick="irAPagar()">Continuar con la compra</button>
+          <p class="nota">El total final lo confirma la tienda al registrar tu pedido.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie-pagina" id="pie"></footer>
+
+  <script src="js/tienda.js"></script>
+  <script src="js/montos.js"></script>
+  <script src="js/carrito.js"></script>
+</body>
+</html>

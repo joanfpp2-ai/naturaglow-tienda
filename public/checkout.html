@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar compra | NaturaGlow</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <main class="seccion">
+    <div class="contenedor">
+      <h1>Finalizar compra</h1>
+      <div class="dos-paneles">
+        <div>
+          <section class="tarjeta" style="margin-bottom:20px">
+            <h3>1. Dirección de entrega</h3>
+            <div class="campo">
+              <label for="direccion">Dirección completa</label>
+              <input id="direccion" minlength="5" maxlength="200" placeholder="Av. Arequipa 123, Miraflores" required>
+            </div>
+          </section>
+
+          <section class="tarjeta">
+            <h3>2. Método de pago</h3>
+            <div class="metodos" id="metodos"></div>
+            <details id="nuevoMetodo">
+              <summary><strong>Agregar un método de pago</strong></summary>
+              <div id="errorMetodo" class="alerta error" hidden style="margin-top:12px"></div>
+              <div class="dos-columnas" style="margin-top:12px">
+                <div class="campo">
+                  <label for="tipo">Tipo</label>
+                  <select id="tipo" onchange="cambiarTipo()">
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="yape">Yape</option>
+                    <option value="plin">Plin</option>
+                  </select>
+                </div>
+                <div class="campo" id="campoMarca">
+                  <label for="marca">Marca</label>
+                  <select id="marca">
+                    <option>Visa</option><option>Mastercard</option><option>American Express</option><option>Diners Club</option>
+                  </select>
+                </div>
+                <div class="campo" id="campoDigitos">
+                  <label for="digitos">Últimos 4 dígitos</label>
+                  <input id="digitos" maxlength="4" pattern="[0-9]{4}" placeholder="1234">
+                  <span class="ayuda">Por seguridad solo guardamos los últimos 4 dígitos.</span>
+                </div>
+                <div class="campo" id="campoNumero" hidden>
+                  <label for="numero">Celular</label>
+                  <input id="numero" maxlength="9" pattern="9[0-9]{8}" placeholder="9XXXXXXXX">
+                </div>
+              </div>
+              <button type="button" class="boton secundario" onclick="guardarMetodo()">Guardar método de pago</button>
+            </details>
+          </section>
+        </div>
+
+        <aside class="tarjeta resumen">
+          <h3>Tu pedido</h3>
+          <div id="items"></div>
+          <div id="montos"></div>
+          <div id="error" class="alerta error" hidden></div>
+          <button class="boton ancho grande" id="botonPagar" onclick="pagar()">Pagar y confirmar pedido</button>
+          <p class="nota">El pago es una simulación: el pedido queda registrado como pagado.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie-pagina" id="pie"></footer>
+
+  <script src="js/tienda.js"></script>
+  <script src="js/montos.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
