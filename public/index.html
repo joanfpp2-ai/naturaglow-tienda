@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NaturaGlow | Cosmética natural</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+  <header class="cabecera" id="cabecera"></header>
+
+  <section class="portada">
+    <div class="contenedor">
+      <div>
+        <h1>Cosmética natural para tu piel y tu cabello</h1>
+        <p>Cremas, serums, aceites y shampoos hechos con ingredientes que puedes nombrar. Elige, compra y cuéntale a la comunidad cómo te fue.</p>
+        <div class="cupones" id="cupones"></div>
+      </div>
+      <div class="imagen-portada">
+        <img src="img/productos/serum-vitamina-c.svg" alt="Serum de vitamina C">
+        <img src="img/productos/crema-aloe.svg" alt="Crema de aloe vera">
+        <img src="img/productos/aceite-lavanda.svg" alt="Aceite de lavanda">
+        <img src="img/productos/shampoo-romero.svg" alt="Shampoo de romero">
+      </div>
+    </div>
+  </section>
+
+  <main class="seccion">
+    <div class="contenedor">
+      <h2>Nuestros productos</h2>
+      <div class="barra-filtros">
+        <div class="chips" id="categorias"></div>
+        <input type="search" id="buscar" class="buscador" placeholder="Buscar producto o ingrediente...">
+        <select id="orden" class="selector">
+          <option value="nombre">Ordenar por nombre</option>
+          <option value="menor">Precio: menor a mayor</option>
+          <option value="mayor">Precio: mayor a menor</option>
+        </select>
+      </div>
+      <div class="grilla" id="productos"></div>
+    </div>
+  </main>
+
+  <footer class="pie-pagina" id="pie"></footer>
+
+  <script src="js/tienda.js"></script>
+  <script src="js/catalogo.js"></script>
+</body>
+</html>
