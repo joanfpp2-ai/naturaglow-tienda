@@ -5,7 +5,7 @@ const path = require("path");
 const express = require("express");
 require("./config/mensajes");
 const conectarDB = require("./config/db");
-const apiKey = require("./middlewares/apiKey");
+const { identificar } = require("./middlewares/auth");
 const notFound = require("./middlewares/notFound");
 const errorHandler = require("./middlewares/errorHandler");
 const routes = require("./routes");
@@ -20,8 +20,8 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 // Pública (sin API key)
 app.get("/health", (req, res) => res.json({ ok: true }));
 
-// Protegidas con API key
-app.use("/api", apiKey, routes);
+// API: identifica al usuario (token o API key) y luego aplica los permisos de cada recurso
+app.use("/api", identificar, routes);
 
 // Siempre al final
 app.use(notFound);

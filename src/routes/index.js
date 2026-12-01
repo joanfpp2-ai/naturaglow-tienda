@@ -1,17 +1,29 @@
 const { Router } = require("express");
+const { permisos } = require("../middlewares/auth");
 
 const router = Router();
 
-router.use("/usuarios", require("./usuario.routes"));
-router.use("/productos", require("./producto.routes"));
-router.use("/repartidores", require("./repartidor.routes"));
-router.use("/promociones", require("./promocion.routes"));
-router.use("/pedidos", require("./pedido.routes"));
-router.use("/perfiles", require("./perfil.routes"));
-router.use("/metodos-pago", require("./metodoPago.routes"));
-router.use("/notificaciones", require("./notificacion.routes"));
-router.use("/publicaciones", require("./publicacion.routes"));
-router.use("/comentarios", require("./comentario.routes"));
-router.use("/inventario", require("./inventario.routes"));
+// Inicio de sesión (público)
+router.use("/auth", require("./auth.routes"));
+
+// Cada recurso pasa primero por sus permisos (ver config/permisos.js)
+const recursos = [
+  ["usuarios", "usuario"],
+  ["productos", "producto"],
+  ["repartidores", "repartidor"],
+  ["promociones", "promocion"],
+  ["pedidos", "pedido"],
+  ["perfiles", "perfil"],
+  ["metodos-pago", "metodoPago"],
+  ["notificaciones", "notificacion"],
+  ["publicaciones", "publicacion"],
+  ["comentarios", "comentario"],
+  ["inventario", "inventario"],
+];
+
+for (const [ruta, nombre] of recursos) {
+  const Model = require(`../models/${nombre}.model`);
+  router.use(`/${ruta}`, permisos(ruta, Model), require(`./${nombre}.routes`));
+}
 
 module.exports = router;
