@@ -20,7 +20,7 @@ const usuarioSchema = new mongoose.Schema(
       trim: true,
       match: [CELULAR_PE, "Teléfono inválido (9 dígitos, empieza con 9)"],
     },
-    rol: { type: String, required: true, enum: ["cliente", "admin"], default: "cliente" },
+    rol: { type: String, required: true, enum: ["cliente", "admin", "sistema"], default: "cliente" },
     activo: { type: Boolean, default: true },
     fecha_registro: { type: Date, default: Date.now },
   },

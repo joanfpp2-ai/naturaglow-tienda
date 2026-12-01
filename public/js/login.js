@@ -6,7 +6,7 @@ if (sesionGuardada) {
 
 // El administrador va al panel y el cliente a la tienda
 function irSegunRol(rol) {
-  window.location.href = rol === "admin" ? "index.html" : "tienda.html";
+  window.location.href = rol === "admin" || rol === "sistema" ? "index.html" : "tienda.html";
 }
 
 function mostrarAvisoLogin(texto) {

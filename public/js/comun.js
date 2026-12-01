@@ -2,13 +2,27 @@
 
 // ---------- Sesión ----------
 
-// Solo entra un administrador. Un cliente se va a la tienda.
+// Entran el admin de tienda y el administrador de sistema. Un cliente se va a la tienda.
+function esAdministrador(rol) {
+  return rol === "admin" || rol === "sistema";
+}
+
+// Páginas que solo ve el administrador de sistema (el admin de tienda no las tiene en su menú)
+const PAGINAS_DE_SISTEMA = ["usuarios.html", "perfiles.html", "metodos-pago.html", "notificaciones.html", "publicaciones.html", "comentarios.html"];
+
 function verificarSesion() {
   const sesion = leerSesion();
   if (!sesion) {
     window.location.href = "login.html";
-  } else if (sesion.usuario.rol !== "admin") {
+    return;
+  }
+  if (!esAdministrador(sesion.usuario.rol)) {
     window.location.href = "tienda.html";
+    return;
+  }
+  const pagina = window.location.pathname.split("/").pop();
+  if (sesion.usuario.rol === "admin" && PAGINAS_DE_SISTEMA.includes(pagina)) {
+    window.location.href = "index.html";
   }
 }
 
@@ -50,9 +64,16 @@ function crearMenu() {
   html += "<nav>";
   html += `<a href="index.html" class="${paginaActual === "index.html" ? "activo" : ""}">Inicio</a>`;
 
+  const sesion = leerSesion();
+  const rol = sesion ? sesion.usuario.rol : "";
+
   for (const seccion of secciones) {
+    // El admin de tienda solo ve la sección Tienda
+    const paginas = seccion.paginas.filter(([archivo]) => rol === "sistema" || !PAGINAS_DE_SISTEMA.includes(archivo));
+    if (paginas.length === 0) continue;
+
     html += `<p class="menu-titulo">${seccion.titulo}</p>`;
-    for (const [archivo, nombre] of seccion.paginas) {
+    for (const [archivo, nombre] of paginas) {
       const clase = archivo === paginaActual ? "activo" : "";
       html += `<a href="${archivo}" class="${clase}">${nombre}</a>`;
     }
@@ -60,9 +81,9 @@ function crearMenu() {
 
   html += "</nav>";
 
-  const sesion = leerSesion();
   if (sesion) {
-    html += `<p class="menu-usuario">${limpiar(sesion.usuario.nombre)}<span>Administrador</span></p>`;
+    const nombreRol = rol === "sistema" ? "Administrador de sistema" : "Administrador de tienda";
+    html += `<p class="menu-usuario">${limpiar(sesion.usuario.nombre)}<span>${nombreRol}</span></p>`;
   }
   html += '<a href="tienda.html" class="ver-tienda">Ver la tienda</a>';
   html += '<button class="salir" onclick="cerrarSesion()">Cerrar sesión</button>';

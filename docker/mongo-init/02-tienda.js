@@ -63,6 +63,30 @@ d.perfiles.updateMany(
   { $unset: { foto: "" } }
 );
 
+// ---------- Administrador de sistema y códigos de descuento ----------
+// Agrega reglas nuevas al validador de una colección sin borrar las que ya tiene
+function agregarAlValidador(coleccion, cambiar) {
+  const validador = d.getCollectionInfos({ name: coleccion })[0].options.validator;
+  cambiar(validador.$jsonSchema.properties);
+  d.runCommand({ collMod: coleccion, validator: validador });
+}
+
+agregarAlValidador("usuarios", function (props) {
+  props.rol.enum = ["cliente", "admin", "sistema"];
+});
+agregarAlValidador("pedidos", function (props) {
+  props.descuento = { bsonType: ["double", "int", "decimal"], minimum: 0 };
+  props.codigo_promocion = { bsonType: "string", minLength: 4, maxLength: 20 };
+});
+
+// Administrador general: ve y modifica todas las colecciones desde el panel
+insertarSiNoExiste("usuarios", [
+  { _id: id(403), nombre: "Administrador General", email: "sistema@naturaglow.pe", telefono: "941000000", rol: "sistema", activo: true, fecha_registro: new Date("2026-01-01"), password_hash: CLAVE_123456 },
+]);
+
+// Los códigos de prueba quedan vigentes hasta mediados de 2027
+d.promociones.updateMany({}, { $set: { fin: new Date("2027-06-30") } });
+
 // ---------- Productos con sus fotos ----------
 const ALOE = ObjectId("6aee7fa069f1661b10cae12c");
 const VITC = ObjectId("6aee7fa069f1661b10cae12d");

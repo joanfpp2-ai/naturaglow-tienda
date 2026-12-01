@@ -11,9 +11,10 @@ module.exports = (req, res, next) => {
     return res.status(500).json({ error: "API_KEY no configurada en el servidor" });
   }
 
-  // 1) Sesión iniciada desde la página
+  // 1) Sesión iniciada desde la página: admin de tienda o administrador de sistema
   const sesion = leerToken((req.header("authorization") || "").replace("Bearer ", ""));
-  if (sesion && sesion.rol === "admin") {
+  if (sesion && (sesion.rol === "admin" || sesion.rol === "sistema")) {
+    req.usuario = sesion;
     return next();
   }
   if (sesion) {
@@ -33,5 +34,6 @@ module.exports = (req, res, next) => {
     return res.status(401).json({ error: "API key inválida o ausente" });
   }
 
+  req.usuario = { id: null, rol: "sistema" }; // la API key tiene todos los permisos
   next();
 };
